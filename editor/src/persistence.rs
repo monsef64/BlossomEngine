@@ -206,7 +206,9 @@ pub fn instantiate(world: &mut World, doc: &SceneDocument) -> Result<Vec<Entity>
                 let Ok(dynamic) = seed.deserialize(&mut deserializer) else {
                     continue;
                 };
-                let Ok(concrete) = reflect_from_reflect.from_reflect(&dynamic) else {
+                // `from_reflect` yields a concrete `dyn Reflect`; inserting it also runs the
+                // component's own `FromReflect` logic instead of a raw field copy.
+                let Ok(concrete) = reflect_from_reflect.from_reflect(dynamic.as_reflect()) else {
                     continue;
                 };
                 let mut entity_mut = world.entity_mut(entity);
