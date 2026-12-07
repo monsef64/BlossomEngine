@@ -106,16 +106,8 @@ impl Plugin for EditorPlugin {
                 .chain(),
         );
 
-        app.add_systems(
-            Update,
-            (
-                // Mirror the world first so the UI and outliner see this frame's state.
-                scene::sync_scene_graph,
-                camera::sync_camera_resource,
-            )
-                .chain()
-                .in_set(EditorSet::SyncWorld),
-        );
+        // Mirror the world first so the UI and outliner see this frame's state.
+        app.add_systems(Update, scene::sync_scene_graph.in_set(EditorSet::SyncWorld));
 
         app.add_systems(
             Update,
@@ -125,6 +117,8 @@ impl Plugin for EditorPlugin {
                 gizmo_tools::begin_drag_from_pick,
                 gizmo_tools::apply_drag,
                 scene::apply_focus_request,
+                // Last: pushes this frame's camera input onto the camera `Transform`.
+                camera::sync_camera_resource,
             )
                 .chain()
                 .in_set(EditorSet::Interaction),

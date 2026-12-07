@@ -34,10 +34,6 @@ pub struct EditorCamera {
     pub fly: bool,
     /// Eye position while flying.
     pub fly_position: Vec3,
-    /// Cached distance for the "frame selected" animation.
-    pub home_distance: f32,
-    /// Cleared once the rig has been applied to the camera at least once.
-    pub initialised: bool,
 }
 
 impl Default for EditorCamera {
@@ -51,8 +47,6 @@ impl Default for EditorCamera {
             speed: 9.0,
             fly: false,
             fly_position: Vec3::new(9.0, 7.0, 12.0),
-            home_distance: 15.0,
-            initialised: false,
         }
     }
 }
@@ -102,7 +96,6 @@ impl EditorCamera {
     pub fn frame(&mut self, center: Vec3, radius: f32) {
         self.pivot = center;
         self.distance = (radius * 2.6).clamp(0.6, 800.0);
-        self.home_distance = self.distance;
         self.pitch = 0.32;
         if self.fly {
             self.fly_position = center + self.offset(self.distance);
@@ -279,9 +272,6 @@ pub fn editor_camera_controller(
         }
         state.set_status("Framed view");
     }
-
-    let _ = &transforms;
-    let _ = &graph;
 }
 
 /// The rectangle the egui viewport occupies, in logical points.
@@ -317,9 +307,8 @@ pub fn screen_ray(
 /// Convenience wrapper that looks the editor camera up in the world.
 pub fn screen_ray_world(world: &mut World, screen: Vec2) -> Option<(Vec3, Vec3)> {
     let mut query = world.query_filtered::<(&Camera, &GlobalTransform), With<EditorCameraTag>>();
-    let found = query
+    query
         .iter(world)
         .next()
-        .and_then(|(camera, transform)| screen_ray(camera, transform, screen));
-    found
+        .and_then(|(camera, transform)| screen_ray(camera, transform, screen))
 }
