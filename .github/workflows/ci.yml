@@ -78,13 +78,14 @@ jobs:
         if: always()
         shell: bash
         run: |
+          set +e
           if [ -s build.log ]; then
             {
               echo "### cargo output"
               echo '```'
-              grep -E "^(error|warning)" build.log | head -n 40
+              grep -E "^(error|warning)" build.log | head -n 40 || true
               echo "..."
-              tail -n 25 build.log
+              tail -n 25 build.log || true
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
           else
