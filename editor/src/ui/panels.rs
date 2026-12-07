@@ -8,7 +8,6 @@ use crate::camera::EditorCameraTag;
 use crate::editor::EditorCommand;
 use crate::entities::{LightPreset, PrimitiveShape};
 use crate::inspector::draw_inspector;
-use crate::theme::Theme;
 
 use super::{outliner, EditorUi, LeftTab};
 
@@ -16,7 +15,7 @@ use super::{outliner, EditorUi, LeftTab};
 // Left dock
 // ---------------------------------------------------------------------------------------
 
-pub fn left_panel(ui: &mut egui::Ui, editor: &mut EditorUi, world: &mut World) {
+pub fn left_panel(ui: &mut egui::Ui, editor: &mut EditorUi) {
     let theme = editor.ui.theme;
 
     ui.add_space(4.0);

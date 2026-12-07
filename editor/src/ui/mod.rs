@@ -248,7 +248,7 @@ pub fn draw_editor_ui(world: &mut World) {
             .width_range(210.0..=480.0)
             .frame(egui::Frame::new().fill(theme.panel_bg()))
             .show(&ctx, |ui_region| {
-                panels::left_panel(ui_region, &mut ui, world);
+                panels::left_panel(ui_region, &mut ui);
             });
         ui.sizes.left = response.response.rect.width();
     }

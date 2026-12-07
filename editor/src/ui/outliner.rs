@@ -6,7 +6,6 @@ use bevy_egui::egui::{self, RichText, Sense};
 
 use crate::editor::EditorCommand;
 use crate::scene::SceneGraph;
-use crate::theme::Theme;
 
 use super::EditorUi;
 

@@ -10,7 +10,6 @@ use bevy::window::PrimaryWindow;
 
 use crate::camera::{screen_ray, EditorCameraTag, ViewportRect};
 use crate::core::{EditorState, Selection, ToolMode};
-use crate::scene::SceneGraph;
 
 /// Axis being dragged.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
