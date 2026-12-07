@@ -129,3 +129,14 @@ npm install && npm run dev   # legacy prototype, not the editor
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+## Contributing / notes
+
+* `cargo fmt` and `cargo clippy -p blossom-editor` keep the crate tidy.
+* `editor/src/lib.rs` wires everything in one `EditorPlugin`; the egui shell lives behind
+  the `ui` module and is the only part that needs `bevy_egui`.
+* The inspector never hard-codes editor components: it walks
+  `AppTypeRegistry`, so plugin components get an editor for free. Add a `match` arm in
+  `inspector::draw_component` only when a component deserves a richer widget.
+* Scene files store components through `TypedReflectSerializer`; handles, hierarchy and
+  editor-only markers are skipped and rebuilt on load (`persistence::rebuild_render_components`).
