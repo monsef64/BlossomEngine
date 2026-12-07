@@ -87,7 +87,13 @@ jobs:
             # `CARGO_TERM_COLOR: always` wraps the message in ANSI escapes, so strip them
             # before matching; otherwise no line starts with "error".
             sed -e 's/\x1b\[[0-9;]*m//g' build.log > build.plain.log || cp build.log build.plain.log
-            grep -E "^error|^error\[|failed to" build.plain.log | head -n 15 | while IFS= read -r line; do
+            # Each `error...` line plus the `  --> file:line:col` line that follows it, so the
+            # annotation says *where* the problem is, not just what it is.
+            awk '/^error/ { msg=$0; capture=1; next }
+                 capture && /^ *--> / { sub(/^ *--> /, ""); print "::error title=cargo::" msg " @ " $0; capture=0 }' \
+              build.plain.log | head -n 20
+            # Errors whose location was not captured still deserve an annotation.
+            grep -E "^error" build.plain.log | head -n 20 | while IFS= read -r line; do
               echo "::error title=cargo::${line}"
             done
             {
