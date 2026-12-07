@@ -143,6 +143,7 @@ impl Plugin for EditorPlugin {
                 inspector::apply_pending_mesh_edits,
                 world::apply_world_settings,
                 console::sync_summary,
+                editor::track_document_changes,
                 ui::sync_state_after_ui,
             ),
         );

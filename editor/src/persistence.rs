@@ -500,6 +500,10 @@ pub struct OpenScene {
     pub name: String,
     pub path: Option<PathBuf>,
     pub modified: bool,
+    /// Frames during which [`crate::editor::track_document_changes`] ignores component
+    /// changes. Loading or seeding a scene spawns every entity at once, which would
+    /// otherwise report the fresh document as modified on the very next frame.
+    pub grace_frames: u8,
 }
 
 impl Default for OpenScene {
@@ -508,6 +512,7 @@ impl Default for OpenScene {
             name: "Untitled".into(),
             path: None,
             modified: false,
+            grace_frames: 0,
         }
     }
 }

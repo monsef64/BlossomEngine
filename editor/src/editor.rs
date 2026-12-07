@@ -43,8 +43,6 @@ pub enum EditorCommand {
     Reparent(Entity, Option<Entity>),
     /// Set an entity's visibility.
     SetVisibility(Entity, bool),
-    /// Preview a scene file in the viewport without opening it permanently.
-    LoadScene(std::path::PathBuf),
 }
 
 /// Queue of commands requested by the UI this frame.
@@ -185,6 +183,24 @@ pub fn run_commands(world: &mut World) {
 }
 
 fn execute_command(world: &mut World, command: EditorCommand) {
+    // Commands that change the document, as opposed to playing, framing or saving it.
+    // (Kept as one predicate so the "modified" bullet can't drift from the command list.)
+    let edits_scene = matches!(
+        command,
+        EditorCommand::Duplicate
+            | EditorCommand::Paste
+            | EditorCommand::Delete
+            | EditorCommand::SpawnPrimitive(..)
+            | EditorCommand::SpawnLight(_)
+            | EditorCommand::SpawnCamera
+            | EditorCommand::SpawnGroup
+            | EditorCommand::Undo
+            | EditorCommand::Redo
+            | EditorCommand::Rename(..)
+            | EditorCommand::Reparent(..)
+            | EditorCommand::SetVisibility(..)
+    );
+
     // Editing is disabled while the game is running or paused, apart from playback control.
     let play_mode = world.resource::<EditorState>().play_mode;
     if !play_mode.is_editing()
@@ -209,6 +225,7 @@ fn execute_command(world: &mut World, command: EditorCommand) {
                 open.name = "Untitled".into();
                 open.path = None;
                 open.modified = false;
+                open.grace_frames = 2;
             }
             seed_starter_scene(world);
             world.resource_mut::<Selection>().clear();
@@ -221,6 +238,7 @@ fn execute_command(world: &mut World, command: EditorCommand) {
                     open.name = document.name.clone();
                     open.path = Some(path.clone());
                     open.modified = false;
+                    open.grace_frames = 2;
                 }
                 world.resource_mut::<Selection>().clear();
                 world.resource_mut::<EditorState>().status = format!("Opened {}", document.name);
@@ -233,7 +251,11 @@ fn execute_command(world: &mut World, command: EditorCommand) {
             match path {
                 Some(path) => match persistence::save_scene(world, &path) {
                     Ok(()) => {
-                        world.resource_mut::<OpenScene>().modified = false;
+                        {
+                            let mut open = world.resource_mut::<OpenScene>();
+                            open.modified = false;
+                            open.grace_frames = 2;
+                        }
                         world.resource_mut::<EditorState>().status =
                             format!("Saved {}", path.display());
                         remember_scene(&path);
@@ -256,6 +278,7 @@ fn execute_command(world: &mut World, command: EditorCommand) {
                         open.name = name;
                         open.path = Some(path.clone());
                         open.modified = false;
+                        open.grace_frames = 2;
                     }
                     remember_scene(&path);
                     world.resource_mut::<EditorState>().status =
@@ -462,9 +485,32 @@ fn execute_command(world: &mut World, command: EditorCommand) {
                 });
             }
         }
-        EditorCommand::LoadScene(path) => {
-            execute_command(world, EditorCommand::OpenScene(path));
-        }
+    }
+
+    if edits_scene {
+        world.resource_mut::<OpenScene>().modified = true;
+    }
+}
+
+/// Marks the open scene as modified when the inspector (or any other system) edits a
+/// scene entity. Commands do this themselves, but direct component edits — dragging a
+/// transform field, picking a material colour — bypass the command queue.
+pub fn track_document_changes(
+    mut open: ResMut<OpenScene>,
+    edited: Query<Entity, Or<(Changed<Transform>, Changed<Name>)>>,
+    helpers: Query<Entity, With<crate::persistence::NotInScene>>,
+) {
+    if open.grace_frames > 0 {
+        open.grace_frames -= 1;
+        return;
+    }
+    if open.modified || edited.is_empty() {
+        return;
+    }
+    // Editor helpers (cameras, gizmo bodies) live outside the document; a transform change
+    // on one of them is not an edit. Anything else counts.
+    if edited.iter().any(|entity| !helpers.contains(entity)) {
+        open.modified = true;
     }
 }
 
@@ -581,6 +627,8 @@ pub fn startup_scene(world: &mut World) {
                 let mut open = world.resource_mut::<OpenScene>();
                 open.name = document.name.clone();
                 open.path = Some(path);
+                open.grace_frames = 2;
+                drop(open);
                 world.resource_mut::<EditorState>().status =
                     format!("Opened {}", document.name);
                 return;
@@ -589,6 +637,7 @@ pub fn startup_scene(world: &mut World) {
         }
     }
     seed_starter_scene(world);
+    world.resource_mut::<OpenScene>().grace_frames = 2;
     world.resource_mut::<EditorState>().status =
         format!("Welcome to BlossomEngine 0.1 — {} presets ready", AssetKind::all().len());
 }

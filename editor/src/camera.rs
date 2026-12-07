@@ -270,7 +270,7 @@ pub fn editor_camera_controller(
         } else {
             camera.reset();
         }
-        state.set_status("Framed view");
+        state.status = "Framed view".into();
     }
 }
 

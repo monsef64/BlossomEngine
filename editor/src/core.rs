@@ -1,4 +1,4 @@
-//! Editor-wide state: current transform tool, play mode, selection and pick requests.
+//! Editor-wide state: the current transform tool, play mode and selection.
 
 use bevy::prelude::*;
 
@@ -62,9 +62,6 @@ impl PlayMode {
 pub struct EditorState {
     pub tool: ToolMode,
     pub play_mode: PlayMode,
-    /// A ray, in world space, that should be resolved into a selection next frame.
-    /// Filled by the UI (viewport click) and consumed by [`crate::gizmo_tools`].
-    pub pick_request: Option<(Vec3, Vec3)>,
     /// World-space cursor position over the "floor" plane, computed each frame.
     pub cursor_world: Option<Vec3>,
     pub show_grid: bool,
@@ -74,9 +71,9 @@ pub struct EditorState {
     pub rotate_snap_deg: f32,
     pub scale_snap: f32,
     /// Status-bar message, set by actions ("Spawned Cube", "Saved scene").
+    /// Whether the document has unsaved changes lives in
+    /// [`crate::persistence::OpenScene::modified`] instead.
     pub status: String,
-    /// Incremented whenever an action wants us to ask the user to save.
-    pub dirty: bool,
     pub frame_count: u64,
 }
 
@@ -85,7 +82,6 @@ impl Default for EditorState {
         Self {
             tool: ToolMode::Translate,
             play_mode: PlayMode::Editing,
-            pick_request: None,
             cursor_world: None,
             show_grid: true,
             show_axes_overlay: true,
@@ -94,16 +90,8 @@ impl Default for EditorState {
             rotate_snap_deg: 15.0,
             scale_snap: 0.1,
             status: "Ready".into(),
-            dirty: false,
             frame_count: 0,
         }
-    }
-}
-
-impl EditorState {
-    pub fn set_status(&mut self, msg: impl Into<String>) {
-        self.status = msg.into();
-        self.dirty = true;
     }
 }
 
