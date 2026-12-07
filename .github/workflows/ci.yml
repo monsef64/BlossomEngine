@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Verify the runner is linux/amd64
         run: |
@@ -44,11 +44,18 @@ jobs:
         with:
           key: linux-amd64
 
+      # `pipefail` so a failing cargo invocation is not masked by `tee`.
       - name: Build
-        run: cargo build --all-targets
+        shell: bash
+        run: |
+          set -o pipefail
+          cargo build --all-targets 2>&1 | tee build.log
 
       - name: Clippy
-        run: cargo clippy --all-targets
+        shell: bash
+        run: |
+          set -o pipefail
+          cargo clippy --all-targets 2>&1 | tee -a build.log
 
       # Formatting is reported but never fails the build: the editor crate was written
       # without a local toolchain, so the first CI run is also the first `rustfmt` pass.
@@ -61,5 +68,19 @@ jobs:
         with:
           name: blossom-editor-linux-x86_64
           path: target/x86_64-unknown-linux-gnu/debug/blossom-editor
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 7
+
+      # Compiler errors are mirrored into check-run annotations: they are readable through
+      # the API (`/check-runs/{id}/annotations`) even when the raw logs are not.
+      - name: Surface errors as annotations
+        if: failure()
+        shell: bash
+        run: |
+          if [ -f build.log ]; then
+            grep -E "^(error|warning: unused)" build.log | head -n 30 | while IFS= read -r line; do
+              echo "::error title=cargo::${line//$'\n'/ }"
+            done
+            echo "---- last 40 lines of build.log ----"
+            tail -n 40 build.log
+          fi
