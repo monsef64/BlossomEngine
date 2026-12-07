@@ -117,7 +117,8 @@ impl Plugin for EditorPlugin {
                 gizmo_tools::begin_drag_from_pick,
                 gizmo_tools::apply_drag,
                 scene::apply_focus_request,
-                // Last: pushes this frame's camera input onto the camera `Transform`.
+                // After the camera rig and the manipulator: pushes `EditorCamera` onto the
+                // camera `Transform` so this frame's input is visible in the same frame.
                 camera::sync_camera_resource,
             )
                 .chain()
