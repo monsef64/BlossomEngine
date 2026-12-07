@@ -258,7 +258,13 @@ pub fn build_starter_scene(world: &mut World) {
         Transform::from_xyz(0.0, 0.0, 0.0),
         Mesh3d(floor_mesh),
         MeshMaterial3d(floor_material),
+        crate::entities::ShapeParams {
+            shape: PrimitiveShape::Plane,
+            a: 60.0,
+            b: 60.0,
+        },
         GroundPlane,
+        ProceduralMesh::new("Slate"),
         NotShadowCaster,
     ));
 
