@@ -489,10 +489,20 @@ pub fn paste_document(world: &mut World, doc: &SceneDocument, offset: Vec3) -> V
 }
 
 /// The document currently open, plus its path (for Ctrl+S).
-#[derive(Resource, Default)]
+#[derive(Resource)]
 pub struct OpenScene {
     pub name: String,
     pub path: Option<PathBuf>,
     pub modified: bool,
+}
+
+impl Default for OpenScene {
+    fn default() -> Self {
+        Self {
+            name: "Untitled".into(),
+            path: None,
+            modified: false,
+        }
+    }
 }
 
