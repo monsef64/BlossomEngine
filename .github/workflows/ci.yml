@@ -1,5 +1,7 @@
 name: CI
 
+# Linux x86_64 only: the editor is a native desktop app and `.cargo/config.toml` targets
+# `x86_64-unknown-linux-gnu`, so there is deliberately no OS/arch matrix here.
 on:
   push:
     branches: ["**"]
@@ -7,25 +9,40 @@ on:
 
 env:
   CARGO_TERM_COLOR: always
+  # Also set in `.cargo/config.toml`, repeated here so the build target is explicit.
+  CARGO_BUILD_TARGET: x86_64-unknown-linux-gnu
 
 jobs:
-  check:
-    runs-on: ubuntu-latest
+  build:
+    name: Build (linux/amd64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
+      - name: Verify the runner is linux/amd64
+        run: |
+          test "$RUNNER_OS" = "Linux" || { echo "expected Linux, got $RUNNER_OS"; exit 1; }
+          test "$(uname -m)" = "x86_64" || { echo "expected x86_64, got $(uname -m)"; exit 1; }
+
+      # Bevy's windowing/audio stack plus `clang` + `lld`, which `.cargo/config.toml`
+      # configures as the linker (`-fuse-ld=lld`).
       - name: Install Bevy system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y \
+          sudo apt-get install -y --no-install-recommends \
+            clang lld pkg-config \
             libasound2-dev libudev-dev \
             libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
 
       - uses: dtolnay/rust-toolchain@stable
         with:
+          targets: x86_64-unknown-linux-gnu
           components: rustfmt, clippy
 
       - uses: Swatinem/rust-cache@v2
+        with:
+          key: linux-amd64
 
       - name: Build
         run: cargo build --all-targets
@@ -38,3 +55,11 @@ jobs:
       - name: Format (report only)
         continue-on-error: true
         run: cargo fmt --all --check
+
+      - name: Upload the editor binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: blossom-editor-linux-x86_64
+          path: target/x86_64-unknown-linux-gnu/debug/blossom-editor
+          if-no-files-found: error
+          retention-days: 7
