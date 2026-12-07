@@ -459,7 +459,7 @@ fn spawn_primitive(world: &mut World, shape: PrimitiveShape, material: &str) -> 
             Mesh3d(mesh),
             MeshMaterial3d(material_handle),
             params,
-            crate::entities::ProceduralMesh,
+            crate::entities::ProceduralMesh::new(material),
             persistence::SceneUuid::default(),
         ))
         .id();

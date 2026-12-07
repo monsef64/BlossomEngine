@@ -120,9 +120,22 @@ impl ShapeParams {
 }
 
 /// Marks a mesh whose geometry comes from [`ShapeParams`].
-#[derive(Component, Clone, Copy, Default, Reflect)]
+///
+/// The material *name* is stored here (rather than only as a handle) so a scene can be
+/// saved without serializing asset handles and the mesh/material rebuilt on load.
+#[derive(Component, Clone, Default, Reflect)]
 #[reflect(Component, Default)]
-pub struct ProceduralMesh;
+pub struct ProceduralMesh {
+    pub material: String,
+}
+
+impl ProceduralMesh {
+    pub fn new(material: impl Into<String>) -> Self {
+        Self {
+            material: material.into(),
+        }
+    }
+}
 
 /// Named material presets shown in the create menu and asset browser.
 pub const MATERIAL_PRESETS: &[(&str, Color)] = &[
@@ -319,7 +332,7 @@ pub fn spawn_shape(
             Mesh3d(mesh),
             MeshMaterial3d(material_handle),
             params,
-            ProceduralMesh,
+            ProceduralMesh::new(material),
         ))
         .id()
 }

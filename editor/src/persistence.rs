@@ -76,6 +76,11 @@ fn skip_type(registration: &TypeRegistration) -> bool {
         || path.ends_with("hierarchy::Children")
         || path.ends_with("name::Name")
         || path.ends_with("persistence::SceneUuid")
+        // Mesh/material handles are not serializable; they are rebuilt on load from the
+        // saved `ShapeParams` + `ProceduralMesh` components.
+        || path.ends_with("::Mesh3d")
+        || path.contains("MeshMaterial3d")
+        || path.ends_with("::ProceduralMesh")
         // Derived/cached transform data.
         || path.ends_with("transform::components::GlobalTransform")
         || path.contains("InheritedVisibility")
@@ -209,6 +214,9 @@ pub fn instantiate(world: &mut World, doc: &SceneDocument) -> Result<Vec<Entity>
             }
         }
 
+        // Rebuild the mesh + material handles that were skipped while saving.
+        rebuild_render_components(world, entity);
+
         match saved.parent {
             Some(parent_uuid) => match by_uuid.get(&parent_uuid) {
                 Some(parent) => {
@@ -223,6 +231,43 @@ pub fn instantiate(world: &mut World, doc: &SceneDocument) -> Result<Vec<Entity>
     }
 
     Ok(roots)
+}
+
+/// Rebuilds `Mesh3d` / `MeshMaterial3d` for procedural entities from their saved shape
+/// parameters, so a loaded scene renders exactly like it did when it was saved.
+fn rebuild_render_components(world: &mut World, entity: Entity) {
+    let params = world.get::<crate::entities::ShapeParams>(entity).copied();
+    let material_name = world
+        .get::<crate::entities::ProceduralMesh>(entity)
+        .map(|procedural| procedural.material.clone());
+    let Some(params) = params else {
+        return;
+    };
+
+    let mesh = {
+        let mut meshes = world.resource_mut::<Assets<Mesh>>();
+        meshes.add(params.build_mesh())
+    };
+    let material = {
+        let mut library = world
+            .remove_resource::<crate::entities::MeshLibrary>()
+            .unwrap_or_default();
+        let handle = {
+            let mut materials = world.resource_mut::<Assets<StandardMaterial>>();
+            library.ensure(&mut materials);
+            library
+                .material(material_name.as_deref().unwrap_or("Blossom"))
+                .or_else(|| library.material("Blossom"))
+        };
+        world.insert_resource(library);
+        handle
+    };
+
+    let mut entity_mut = world.entity_mut(entity);
+    entity_mut.insert(Mesh3d(mesh));
+    if let Some(material) = material {
+        entity_mut.insert(MeshMaterial3d(material));
+    }
 }
 
 /// Read-only snapshot of every scene root.

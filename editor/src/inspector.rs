@@ -724,12 +724,15 @@ fn draw_shape_params(ui: &mut Ui, world: &mut World, entity: Entity, theme: Them
         if let Some(mut current) = world.get_mut::<ShapeParams>(entity) {
             *current = params;
         }
-        // Rebuild the mesh geometry.
-        let new_mesh = {
-            let mut meshes = world.resource_mut::<Assets<Mesh>>();
-            meshes.add(params.build_mesh())
-        };
-        world.entity_mut(entity).insert(Mesh3d(new_mesh));
+        // `apply_pending_mesh_edits` owns mesh regeneration for `ProceduralMesh` entities;
+        // other entities with shape params get their geometry refreshed here.
+        if world.get::<ProceduralMesh>(entity).is_none() {
+            let new_mesh = {
+                let mut meshes = world.resource_mut::<Assets<Mesh>>();
+                meshes.add(params.build_mesh())
+            };
+            world.entity_mut(entity).insert(Mesh3d(new_mesh));
+        }
     }
 }
 
