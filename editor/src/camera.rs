@@ -126,10 +126,18 @@ pub fn sync_camera_resource(
 }
 
 /// Half-extents lookup for framing a selection.
-fn entity_radius(graph: &SceneGraph, entity: Entity, transform: &GlobalTransform) -> f32 {
-    let base = match graph.get(entity).map(|n| n.kind) {
-        Some(crate::scene::EntityKind::Light) => 0.6,
-        _ => 1.0,
+fn entity_radius(
+    graph: &SceneGraph,
+    entity: Entity,
+    transform: &GlobalTransform,
+    params: Option<&crate::entities::ShapeParams>,
+) -> f32 {
+    let base = match params {
+        Some(params) => params.bounding_radius(),
+        None => match graph.get(entity).map(|n| n.kind) {
+            Some(crate::scene::EntityKind::Light) => 0.6,
+            _ => 1.0,
+        },
     };
     base * transform.scale().max_element().max(0.2)
 }
@@ -148,7 +156,7 @@ pub fn editor_camera_controller(
     mut state: ResMut<EditorState>,
     selection: Res<Selection>,
     graph: Res<SceneGraph>,
-    transforms: Query<&GlobalTransform>,
+    transforms: Query<(&GlobalTransform, Option<&crate::entities::ShapeParams>)>,
     // The viewport rect reported by the UI, in logical points (0-size = no viewport).
     viewport: Option<Res<ViewportRect>>,
 ) {
@@ -211,12 +219,10 @@ pub fn editor_camera_controller(
                 camera.pivot += offset;
             }
         } else if orbit {
+            // `rotation()` derives the view from yaw/pitch for both rigs, so the same drag
+            // orbits around the pivot or free-looks in place depending on the mode.
             camera.yaw -= delta.x * 0.005;
             camera.pitch = (camera.pitch + delta.y * 0.005).clamp(-1.45, 1.45);
-            if camera.fly {
-                // In fly mode, right-drag becomes free look.
-                camera.fly = true;
-            }
         }
     }
 
@@ -263,8 +269,8 @@ pub fn editor_camera_controller(
     // ---- frame selection with F ----
     if keys.just_pressed(KeyCode::KeyF) && !typing {
         if let Some(entity) = selection.primary() {
-            if let Ok(transform) = transforms.get(entity) {
-                let radius = entity_radius(&graph, entity, transform);
+            if let Ok((transform, params)) = transforms.get(entity) {
+                let radius = entity_radius(&graph, entity, transform, params);
                 camera.frame(transform.translation(), radius);
             }
         } else {
