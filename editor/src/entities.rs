@@ -161,6 +161,9 @@ pub const MATERIAL_PRESETS: &[(&str, Color)] = &[
     ("Ice", Color::srgb(0.62, 0.78, 0.95)),
     ("Violet", Color::srgb(0.64, 0.55, 0.94)),
     ("Slate", Color::srgb(0.42, 0.46, 0.55)),
+    // Matte, dark floor colour: the starter scene's ground plane uses this by name so a
+    // saved scene rebuilds with the same look (`ProceduralMesh.material` stores the name).
+    ("Ground", Color::srgb(0.15, 0.16, 0.20)),
     ("Charcoal", Color::srgb(0.16, 0.17, 0.20)),
     ("Chalk", Color::srgb(0.88, 0.89, 0.92)),
 ];
@@ -256,30 +259,33 @@ pub fn build_starter_scene(world: &mut World) {
     });
 
     // ---- floor ----
+    let ground_params = ShapeParams {
+        shape: PrimitiveShape::Plane,
+        a: 60.0,
+        b: 60.0,
+    };
     let floor_mesh = world
         .resource_mut::<Assets<Mesh>>()
-        .add(Plane3d::default().mesh().size(60.0, 60.0).into());
-    let floor_material = world.resource_mut::<Assets<StandardMaterial>>().add(
-        StandardMaterial {
-            base_color: Color::srgb(0.15, 0.16, 0.20),
-            perceptual_roughness: 0.95,
-            metallic: 0.0,
-            ..default()
-        },
-    );
+        .add(ground_params.build_mesh());
+    let mut library = world.remove_resource::<MeshLibrary>().unwrap_or_default();
+    let floor_material = {
+        let mut materials = world.resource_mut::<Assets<StandardMaterial>>();
+        library.ensure(&mut materials);
+        library
+            .material("Ground")
+            .expect("the Ground preset is registered by `ensure`")
+    };
+    world.insert_resource(library);
     world.spawn((
         Name::new("Ground"),
         SceneUuid::default(),
         Transform::from_xyz(0.0, 0.0, 0.0),
         Mesh3d(floor_mesh),
         MeshMaterial3d(floor_material),
-        crate::entities::ShapeParams {
-            shape: PrimitiveShape::Plane,
-            a: 60.0,
-            b: 60.0,
-        },
+        ground_params,
         GroundPlane,
-        ProceduralMesh::new("Slate"),
+        // Rebuilt from this name on load, so the floor keeps its colour across a round-trip.
+        ProceduralMesh::new("Ground"),
         NotShadowCaster,
     ));
 
