@@ -147,5 +147,9 @@ MIT — see [LICENSE](LICENSE).
   button are disabled, so a running scene can't be edited out from under itself.
 * Every mutating command pushes a `SnapshotSave` first; gizmo drags do the same when the
   drag starts, so one drag is one undo step.
-* `.github/workflows/ci.yml` builds the crate, runs clippy and reports `cargo fmt --check`
-  (non-blocking). Run those three locally before opening a pull request.
+* `.github/workflows/ci.yml` is Linux x86_64 only (`ubuntu-24.04`, target
+  `x86_64-unknown-linux-gnu`): it installs the Bevy system libraries, runs
+  `cargo build --all-targets` and `cargo clippy --all-targets`, then uploads the
+  `blossom-editor` binary as `blossom-editor-linux-x86_64`. `cargo fmt --check` is
+  reported as a warning and never fails the build. Run build + clippy locally before
+  opening a pull request.

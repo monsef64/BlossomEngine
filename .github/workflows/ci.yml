@@ -61,9 +61,19 @@ jobs:
 
       # Formatting is reported but never fails the build: the editor crate was written
       # without a local toolchain, so the first CI run is also the first `rustfmt` pass.
+      # The output is captured and turned into a warning rather than letting the step (or
+      # `continue-on-error`) publish a red "exit code 1" annotation.
       - name: Format (report only)
-        continue-on-error: true
-        run: cargo fmt --all --check
+        shell: bash
+        run: |
+          set +e
+          if cargo fmt --all --check > rustfmt.txt 2>&1; then
+            echo "::notice title=cargo fmt::formatting is clean"
+          else
+            echo "::warning title=cargo fmt::formatting differs from rustfmt (not blocking)"
+            head -n 60 rustfmt.txt || true
+          fi
+          exit 0
 
       - name: Upload the editor binary
         uses: actions/upload-artifact@v6
