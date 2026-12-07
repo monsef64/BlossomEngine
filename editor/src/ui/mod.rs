@@ -293,6 +293,9 @@ pub fn draw_editor_ui(world: &mut World) {
         ui.ui.last_saved_layout = Some(layout_key);
     }
 
+    // The editor writes the document's dirty flag, the settings file and the open-scene
+    // path from outside the UI, so a save or open triggered here is reflected immediately.
+
     // ---- persist panel sizes + queue commands ----
     let commands = ui.restore(world);
 

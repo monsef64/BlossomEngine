@@ -18,6 +18,8 @@ pub enum EditorCommand {
     NewScene,
     OpenScene(std::path::PathBuf),
     SaveScene,
+    /// Opens the save-as dialog instead of writing straight to a derived file name.
+    PromptSaveAs,
     SaveSceneAs(String),
     Duplicate,
     Copy,
@@ -116,7 +118,7 @@ pub fn keyboard_shortcuts(
     if ctrl {
         if keys.just_pressed(KeyCode::KeyS) {
             if keys.pressed(KeyCode::ShiftLeft) {
-                queue.push(EditorCommand::SaveSceneAs("scene".into()));
+                queue.push(EditorCommand::PromptSaveAs);
             } else {
                 queue.push(EditorCommand::SaveScene);
             }
@@ -210,6 +212,7 @@ fn execute_command(world: &mut World, command: EditorCommand) {
                 | EditorCommand::Pause
                 | EditorCommand::Stop
                 | EditorCommand::SnapshotSave(_)
+                | EditorCommand::PromptSaveAs
         )
     {
         world.resource_mut::<EditorState>().status =
@@ -262,12 +265,17 @@ fn execute_command(world: &mut World, command: EditorCommand) {
                     }
                     Err(error) => bevy::log::error!("Save failed: {error}"),
                 },
+                // Never saved: ask where to put it rather than inventing a file name.
                 None => {
                     world
                         .resource_mut::<CommandQueue>()
-                        .push(EditorCommand::SaveSceneAs("untitled".into()));
+                        .push(EditorCommand::PromptSaveAs);
                 }
             }
+        }
+        EditorCommand::PromptSaveAs => {
+            let name = world.resource::<OpenScene>().name.clone();
+            world.resource_mut::<crate::ui::UiState>().save_as_dialog = Some(name);
         }
         EditorCommand::SaveSceneAs(name) => {
             let path = persistence::scenes_dir().join(format!("{}.blossom", sanitize(&name)));

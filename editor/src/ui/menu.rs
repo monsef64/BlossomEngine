@@ -318,9 +318,9 @@ pub fn dialogs(ctx: &egui::Context, editor: &mut EditorUi, _world: &mut World) {
                             ("Copy / Paste", "Ctrl + C / Ctrl + V"),
                             ("Delete", "Del"),
                             ("Undo / Redo", "Ctrl + Z / Ctrl + Shift + Z"),
-                            ("Save", "Ctrl + S"),
+                            ("Save / save as", "Ctrl + S / Ctrl + Shift + S"),
                             ("New scene", "Ctrl + N"),
-                            ("Play / Stop", "Space"),
+                            ("Play / stop playback", "Space or F5"),
                         ] {
                             ui.label(action);
                             ui.label(RichText::new(keys).monospace().color(theme.text_weak()));
