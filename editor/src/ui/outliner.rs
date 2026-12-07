@@ -30,48 +30,40 @@ pub fn outliner(ui: &mut egui::Ui, editor: &mut EditorUi) {
     ui.horizontal(|ui| {
         ui.add_enabled_ui(editing, |ui| {
             ui.menu_button("＋ Create", |ui| {
-            for shape in crate::entities::PrimitiveShape::all() {
-                if ui
-                    .button(format!("{}  {}", shape.glyph(), shape.label()))
-                    .clicked()
-                {
-                    editor.push(EditorCommand::SpawnPrimitive(shape, "Blossom".into()));
+                for shape in crate::entities::PrimitiveShape::all() {
+                    if ui
+                        .button(format!("{}  {}", shape.glyph(), shape.label()))
+                        .clicked()
+                    {
+                        editor.push(EditorCommand::SpawnPrimitive(shape, "Blossom".into()));
+                        ui.close();
+                    }
+                }
+                ui.separator();
+                for (preset, label) in [
+                    (crate::entities::LightPreset::Point, "☀  Point light"),
+                    (crate::entities::LightPreset::Directional, "☀  Directional light"),
+                    (crate::entities::LightPreset::Spot, "🔦  Spot light"),
+                ] {
+                    if ui.button(label).clicked() {
+                        editor.push(EditorCommand::SpawnLight(preset));
+                        ui.close();
+                    }
+                }
+                ui.separator();
+                if ui.button("▣  Camera").clicked() {
+                    editor.push(EditorCommand::SpawnCamera);
                     ui.close();
                 }
-            }
-            ui.separator();
-            if ui.button("☀  Point light").clicked() {
-                editor.push(EditorCommand::SpawnLight(crate::entities::LightPreset::Point));
-                ui.close();
-            }
-            if ui.button("☀  Directional light").clicked() {
-                editor.push(EditorCommand::SpawnLight(
-                    crate::entities::LightPreset::Directional,
-                ));
-                ui.close();
-            }
-            if ui.button("🔦  Spot light").clicked() {
-                editor.push(EditorCommand::SpawnLight(crate::entities::LightPreset::Spot));
-                ui.close();
-            }
-            ui.separator();
-            if ui.button("▣  Camera").clicked() {
-                editor.push(EditorCommand::SpawnCamera);
-                ui.close();
-            }
-            if ui.button("▤  Empty group").clicked() {
-                editor.push(EditorCommand::SpawnGroup);
-                ui.close();
-            }
-        });
-
+                if ui.button("▤  Empty group").clicked() {
+                    editor.push(EditorCommand::SpawnGroup);
+                    ui.close();
+                }
+            });
         });
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            ui.label(
-                RichText::new(format!("{} objects", editor.graph.len()))
-                    .size(10.0)
-                    .color(theme.text_weak()),
-            );
+            let count = format!("{} objects", editor.graph.len());
+            ui.label(RichText::new(count).size(10.0).color(theme.text_weak()));
         });
     });
 
@@ -133,7 +125,9 @@ pub fn outliner(ui: &mut egui::Ui, editor: &mut EditorUi) {
     ui.separator();
 
     // ---- footer actions ----
-    let has_selection = editor.selection.count() > 0;
+    // Disabled while playing: `run_commands` refuses scene edits outside edit mode, and a
+    // click that only produces "Stop playback to edit the scene" is just noise.
+    let has_selection = editor.selection.count() > 0 && editing;
     ui.horizontal(|ui| {
         if ui
             .add_enabled(has_selection, egui::Button::new(RichText::new("⌦ Delete").size(11.0)))
