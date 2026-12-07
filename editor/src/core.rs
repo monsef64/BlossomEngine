@@ -58,7 +58,7 @@ impl PlayMode {
 }
 
 /// Coarse editor state shared across panels and systems.
-#[derive(Resource, Default)]
+#[derive(Resource)]
 pub struct EditorState {
     pub tool: ToolMode,
     pub play_mode: PlayMode,

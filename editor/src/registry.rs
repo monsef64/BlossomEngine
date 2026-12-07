@@ -64,7 +64,7 @@ pub fn collect_addable_types(world: &mut World) {
 
     let registry = world.resource::<AppTypeRegistry>().read();
     let mut components: Vec<&'static str> = Vec::new();
-    for registration in registry.type_registry_iter() {
+    for registration in registry.iter() {
         if registration.data::<ReflectComponent>().is_some()
             && registration
                 .data::<bevy::reflect::std_traits::ReflectDefault>()

@@ -143,7 +143,7 @@ pub fn serialize_subtree(world: &World, root: Entity, doc: &mut SceneDocument) {
             // `world` while the loop inserts components below.
             let registry = world.resource::<AppTypeRegistry>().clone();
             let registry = registry.read();
-            for registration in registry.type_registry_iter() {
+            for registration in registry.iter() {
                 if skip_type(registration) {
                     continue;
                 }

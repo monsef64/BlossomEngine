@@ -532,7 +532,7 @@ fn spawn_primitive(world: &mut World, shape: PrimitiveShape, material: &str) -> 
     let mut materials = world.remove_resource::<Assets<StandardMaterial>>()?;
     let mut library = world.remove_resource::<MeshLibrary>().unwrap_or_default();
 
-    library.ensure(&mut meshes, &mut materials);
+    library.ensure(&mut materials);
     let params = crate::entities::ShapeParams::new(shape);
     let mesh = meshes.add(params.build_mesh());
     let material_handle = library

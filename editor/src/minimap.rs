@@ -2,7 +2,7 @@
 //! frustum in the world so the two views agree).
 
 use bevy::prelude::*;
-use bevy_egui::egui::{Align2, Color32, Stroke};
+use bevy_egui::egui::{self, Align2, Color32, Stroke};
 
 use crate::camera::EditorCameraTag;
 use crate::scene::{EntityKind, SceneGraph};

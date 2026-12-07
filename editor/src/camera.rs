@@ -307,7 +307,10 @@ pub fn screen_ray(
     camera_transform: &GlobalTransform,
     screen: Vec2,
 ) -> Option<(Vec3, Vec3)> {
-    camera.viewport_to_world(camera_transform, screen).ok().map(|ray| (*ray.origin, *ray.direction))
+    camera
+        .viewport_to_world(camera_transform, screen)
+        .ok()
+        .map(|ray| (ray.origin, ray.direction))
 }
 
 /// Convenience wrapper that looks the editor camera up in the world.

@@ -180,12 +180,15 @@ pub fn draw_inspector(
     ui.add_space(4.0);
 
     // ---- collect component paths ----
+    // Clone the `Arc` so the read guard below borrows the registry handle, not `world`:
+    // the panel needs mutable world access while the guard is still alive.
+    let registry = world.resource::<AppTypeRegistry>().clone();
     let mut paths: Vec<String> = Vec::new();
     {
-        let registry = world.resource::<AppTypeRegistry>().read();
+        let registry_read = registry.read();
         let entity_ref = world.get_entity(entity).ok();
         if let Some(entity_ref) = entity_ref {
-            for registration in registry.type_registry_iter() {
+            for registration in registry_read.iter() {
                 let path = registration.type_info().type_path();
                 if HIDDEN_COMPONENTS.iter().any(|hidden| *hidden == path) {
                     continue;
@@ -414,7 +417,7 @@ fn draw_reflected(
             let len = inner.field_len();
             for index in 0..len {
                 let name = inner.name_at(index).unwrap_or("?").to_string();
-                let Some(field) = inner.field_at(index) else {
+                let Some(field) = inner.field(index) else {
                     continue;
                 };
                 let mut cloned = field.clone_value();
@@ -1023,7 +1026,7 @@ fn add_component_menu(
         let registry = registry.read();
         let entity_ref = world.get_entity(entity).ok();
         let mut list = Vec::new();
-        for registration in registry.type_registry_iter() {
+        for registration in registry.iter() {
             let path = registration.type_info().type_path().to_string();
             if HIDDEN_COMPONENTS.iter().any(|hidden| *hidden == path) {
                 continue;
