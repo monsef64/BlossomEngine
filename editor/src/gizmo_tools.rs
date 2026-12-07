@@ -200,7 +200,6 @@ pub fn begin_drag_from_pick(
 /// Applies the drag delta every frame while the left button is held.
 pub fn apply_drag(
     buttons: Res<ButtonInput<MouseButton>>,
-    keys: Res<ButtonInput<KeyCode>>,
     window: Query<&Window, With<PrimaryWindow>>,
     cameras: Query<(&Camera, &GlobalTransform), With<EditorCameraTag>>,
     mut drag: ResMut<DragState>,
@@ -298,7 +297,6 @@ pub fn apply_drag(
     if !drag.last_status.is_empty() && state.status != drag.last_status {
         state.status = drag.last_status.clone();
     }
-    let _ = &keys;
 }
 
 /// Draws the manipulator for the selected entity plus its selection outline.
@@ -362,11 +360,12 @@ pub fn draw_selection_gizmos(
             Ok((_, None, Some(light), _, _)) => {
                 gizmos
                     .sphere(Isometry3d::new(origin, Quat::IDENTITY), 0.22, Color::srgb(1.0, 0.86, 0.4));
-                let color = light.color;
-                let _ = color;
+                // Tint the cross with the light's own colour so the type is readable at a glance.
+                let tint = light.color.to_srgba();
+                let tinted = Color::srgba(tint.red, tint.green, tint.blue, 0.75);
                 for direction in [Vec3::X, Vec3::Y, Vec3::Z] {
-                    gizmos.line(origin, origin + direction * 0.45, outline);
-                    gizmos.line(origin, origin - direction * 0.45, outline);
+                    gizmos.line(origin, origin + direction * 0.45, tinted);
+                    gizmos.line(origin, origin - direction * 0.45, tinted);
                 }
             }
             Ok((_, None, _, Some(_), _)) | Ok((_, None, _, _, Some(_))) => {

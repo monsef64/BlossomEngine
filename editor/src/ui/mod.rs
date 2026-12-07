@@ -225,7 +225,7 @@ pub fn draw_editor_ui(world: &mut World) {
     menu::menu_bar(&ctx, &mut ui, world);
     toolbar::toolbar(&ctx, &mut ui, world);
 
-    panels::status_bar(&ctx, &ui, world);
+    panels::status_bar(&ctx, &ui);
 
     if ui.ui.show_console {
         let height = ui.sizes.bottom;

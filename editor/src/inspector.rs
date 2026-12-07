@@ -219,7 +219,7 @@ pub fn draw_inspector(
             for path in &paths {
                 let short = path.rsplit("::").next().unwrap_or(path).to_string();
                 let collapsed = state.is_collapsed(path);
-                let header = ui.horizontal(|ui| {
+                ui.horizontal(|ui| {
                     let arrow = if collapsed { "▸" } else { "▾" };
                     let title = format!("{arrow}  {}  {}", component_icon(path), component_label(path));
                     let response = ui.add(
@@ -257,7 +257,6 @@ pub fn draw_inspector(
                         draw_component(ui, world, entity, path, &short, theme);
                     });
                 }
-                let _ = header;
                 ui.add_space(4.0);
             }
 

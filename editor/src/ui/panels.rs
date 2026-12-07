@@ -50,12 +50,12 @@ pub fn left_panel(ui: &mut egui::Ui, editor: &mut EditorUi, world: &mut World) {
 
     match editor.ui.left_tab {
         LeftTab::Outliner => outliner::outliner(ui, editor),
-        LeftTab::Assets => assets_browser(ui, editor, world),
+        LeftTab::Assets => assets_browser(ui, editor),
     }
 }
 
 /// Asset browser: saved scenes, material presets, mesh prefabs and lights.
-fn assets_browser(ui: &mut egui::Ui, editor: &mut EditorUi, world: &mut World) {
+fn assets_browser(ui: &mut egui::Ui, editor: &mut EditorUi) {
     let theme = editor.ui.theme;
 
     ui.horizontal(|ui| {
@@ -98,8 +98,6 @@ fn assets_browser(ui: &mut egui::Ui, editor: &mut EditorUi, world: &mut World) {
             AssetKind::Primitives => primitives_tab(ui, editor),
             AssetKind::Lights => lights_tab(ui, editor),
         });
-
-    let _ = world;
 }
 
 fn scenes_tab(ui: &mut egui::Ui, editor: &mut EditorUi) {
@@ -521,7 +519,7 @@ fn world_settings_panel(ui: &mut egui::Ui, editor: &mut EditorUi, world: &mut Wo
 // Status bar
 // ---------------------------------------------------------------------------------------
 
-pub fn status_bar(ctx: &egui::Context, editor: &EditorUi, _world: &mut World) {
+pub fn status_bar(ctx: &egui::Context, editor: &EditorUi) {
     let theme = editor.ui.theme;
     egui::TopBottomPanel::bottom("status_bar")
         .exact_height(24.0)
