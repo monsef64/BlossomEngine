@@ -139,7 +139,10 @@ pub fn serialize_subtree(world: &World, root: Entity, doc: &mut SceneDocument) {
 
         let mut components = Vec::new();
         {
-            let registry = world.resource::<AppTypeRegistry>().read();
+            // Clone the registry handle (an `Arc`) so the read guard does not borrow
+            // `world` while the loop inserts components below.
+            let registry = world.resource::<AppTypeRegistry>().clone();
+            let registry = registry.read();
             for registration in registry.type_registry_iter() {
                 if skip_type(registration) {
                     continue;
@@ -188,7 +191,10 @@ pub fn instantiate(world: &mut World, doc: &SceneDocument) -> Result<Vec<Entity>
             .id();
 
         {
-            let registry = world.resource::<AppTypeRegistry>().read();
+            // Clone the `Arc` handle first: `world.entity_mut(..)` inside the loop needs
+            // mutable access, which a live `ReadGuard` borrow would forbid.
+            let registry_handle = world.resource::<AppTypeRegistry>().clone();
+            let registry = registry_handle.read();
             for component in &saved.components {
                 let Some(registration) = registry.get_with_type_path(&component.type_path) else {
                     continue;
@@ -212,7 +218,7 @@ pub fn instantiate(world: &mut World, doc: &SceneDocument) -> Result<Vec<Entity>
                     continue;
                 };
                 let mut entity_mut = world.entity_mut(entity);
-                reflect_component.insert(&mut entity_mut, concrete.as_reflect(), &registry);
+                reflect_component.insert(&mut entity_mut, concrete.as_partial_reflect(), &registry);
             }
         }
 
