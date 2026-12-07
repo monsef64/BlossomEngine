@@ -27,8 +27,10 @@ pub fn outliner(ui: &mut egui::Ui, editor: &mut EditorUi) {
         );
     });
 
+    let editing = editor.state.play_mode.is_editing();
     ui.horizontal(|ui| {
-        ui.menu_button("＋ Create", |ui| {
+        ui.add_enabled_ui(editing, |ui| {
+            ui.menu_button("＋ Create", |ui| {
             for shape in crate::entities::PrimitiveShape::all() {
                 if ui
                     .button(format!("{}  {}", shape.glyph(), shape.label()))
@@ -64,6 +66,7 @@ pub fn outliner(ui: &mut egui::Ui, editor: &mut EditorUi) {
             }
         });
 
+        });
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.label(
                 RichText::new(format!("{} objects", editor.graph.len()))

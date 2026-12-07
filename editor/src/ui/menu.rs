@@ -53,6 +53,7 @@ pub fn menu_bar(ctx: &egui::Context, editor: &mut EditorUi, _world: &mut World) 
 
                 // ---- Edit ----
                 ui.menu_button("Edit", |ui| {
+                    ui.set_enabled(editor.state.play_mode.is_editing());
                     if ui.button("Undo               Ctrl+Z").clicked() {
                         editor.push(EditorCommand::Undo);
                         ui.close();
@@ -83,8 +84,18 @@ pub fn menu_bar(ctx: &egui::Context, editor: &mut EditorUi, _world: &mut World) 
                     }
                 });
 
-                // ---- Create ----
+                // ---- Create / Edit are editing-only ----
+                let editing = editor.state.play_mode.is_editing();
                 ui.menu_button("Create", |ui| {
+                    if !editing {
+                        ui.label(
+                            RichText::new("Stop playback to edit")
+                                .size(11.0)
+                                .color(theme.text_weak()),
+                        );
+                        ui.separator();
+                    }
+                    ui.set_enabled(editing);
                     ui.menu_button("Mesh", |ui| {
                         for shape in PrimitiveShape::all() {
                             if ui
