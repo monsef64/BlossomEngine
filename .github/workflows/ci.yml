@@ -71,16 +71,23 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-      # Compiler errors are mirrored into check-run annotations: they are readable through
-      # the API (`/check-runs/{id}/annotations`) even when the raw logs are not.
-      - name: Surface errors as annotations
-        if: failure()
+      # Compiler errors are mirrored into the step summary, which GitHub exposes as the
+      # check run's `output.summary` (readable through the API even when raw job logs are
+      # not reachable from a sandbox).
+      - name: Report build errors
+        if: always()
         shell: bash
         run: |
-          if [ -f build.log ]; then
-            grep -E "^(error|warning: unused)" build.log | head -n 30 | while IFS= read -r line; do
-              echo "::error title=cargo::${line//$'\n'/ }"
-            done
-            echo "---- last 40 lines of build.log ----"
-            tail -n 40 build.log
+          if [ -s build.log ]; then
+            {
+              echo "### cargo output"
+              echo '```'
+              grep -E "^(error|warning)" build.log | head -n 40
+              echo "..."
+              tail -n 25 build.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "build.log missing or empty; cargo did not produce output" >> "$GITHUB_STEP_SUMMARY"
           fi
+          exit 0
