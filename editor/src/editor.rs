@@ -93,6 +93,24 @@ pub fn keyboard_shortcuts(
     if egui_wants.wants_keyboard_input() {
         return;
     }
+    let editing = state.play_mode.is_editing();
+
+    // Playback controls work in every mode.
+    if keys.just_pressed(KeyCode::Space) {
+        if editing {
+            queue.push(EditorCommand::Play);
+        } else {
+            queue.push(EditorCommand::Stop);
+        }
+    }
+    if keys.just_pressed(KeyCode::F5) {
+        queue.push(if editing {
+            EditorCommand::Play
+        } else {
+            EditorCommand::Stop
+        });
+    }
+
     let ctrl = keys.pressed(KeyCode::ControlLeft)
         || keys.pressed(KeyCode::ControlRight)
         || keys.any_pressed([KeyCode::SuperLeft, KeyCode::SuperRight]);
@@ -129,16 +147,16 @@ pub fn keyboard_shortcuts(
         return;
     }
 
-    if keys.just_pressed(KeyCode::KeyQ) {
+    if keys.just_pressed(KeyCode::KeyQ) && editing {
         state.tool = ToolMode::Select;
     }
-    if keys.just_pressed(KeyCode::KeyW) {
+    if keys.just_pressed(KeyCode::KeyW) && editing {
         state.tool = ToolMode::Translate;
     }
-    if keys.just_pressed(KeyCode::KeyE) {
+    if keys.just_pressed(KeyCode::KeyE) && editing {
         state.tool = ToolMode::Rotate;
     }
-    if keys.just_pressed(KeyCode::KeyR) {
+    if keys.just_pressed(KeyCode::KeyR) && editing {
         state.tool = ToolMode::Scale;
     }
     if keys.just_pressed(KeyCode::KeyG) {
@@ -152,16 +170,9 @@ pub fn keyboard_shortcuts(
         selection.clear();
         state.status = "Selection cleared".into();
     }
-    if keys.just_pressed(KeyCode::Delete) || keys.just_pressed(KeyCode::Backspace) {
+    if editing && (keys.just_pressed(KeyCode::Delete) || keys.just_pressed(KeyCode::Backspace)) {
         queue.push(EditorCommand::SnapshotSave("Delete".into()));
         queue.push(EditorCommand::Delete);
-    }
-    if keys.just_pressed(KeyCode::Space) {
-        if state.play_mode == PlayMode::Editing {
-            queue.push(EditorCommand::Play);
-        } else {
-            queue.push(EditorCommand::Stop);
-        }
     }
 }
 
@@ -174,6 +185,22 @@ pub fn run_commands(world: &mut World) {
 }
 
 fn execute_command(world: &mut World, command: EditorCommand) {
+    // Editing is disabled while the game is running or paused, apart from playback control.
+    let play_mode = world.resource::<EditorState>().play_mode;
+    if !play_mode.is_editing()
+        && !matches!(
+            command,
+            EditorCommand::Play
+                | EditorCommand::Pause
+                | EditorCommand::Stop
+                | EditorCommand::SnapshotSave(_)
+        )
+    {
+        world.resource_mut::<EditorState>().status =
+            "Stop playback to edit the scene".into();
+        return;
+    }
+
     match command {
         EditorCommand::NewScene => {
             persistence::clear_scene(world);

@@ -140,6 +140,9 @@ pub fn begin_drag_from_pick(
     if !buttons.just_pressed(MouseButton::Left) || drag.axis.is_some() {
         return;
     }
+    if !state.play_mode.is_editing() {
+        return;
+    }
     let Some(entity) = selection.primary() else {
         return;
     };
