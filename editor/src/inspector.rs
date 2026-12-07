@@ -980,7 +980,7 @@ fn draw_camera(ui: &mut Ui, world: &mut World, entity: Entity, theme: Theme) {
     ui.checkbox(&mut camera.is_active, "Active");
     ui.horizontal(|ui| {
         ui.label(RichText::new("Order").size(11.0).color(theme.text_weak()));
-        ui.add(DragValue::new(&mut camera.order).speed(0.1));
+        ui.add(DragValue::new(&mut camera.order).speed(1.0));
     });
     ui.horizontal(|ui| {
         ui.label(RichText::new("HDR").size(11.0).color(theme.text_weak()));

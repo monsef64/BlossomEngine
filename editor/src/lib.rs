@@ -172,6 +172,8 @@ pub fn spawn_ui_camera(mut commands: Commands) {
         },
         PrimaryEguiContext,
         RenderLayers::none(),
+        // Never listed in the outliner or touched by "New scene" / scene loading.
+        persistence::NotInScene,
     ));
 }
 
@@ -193,5 +195,6 @@ pub fn spawn_world_camera(mut commands: Commands) {
         }),
         Transform::from_xyz(9.0, 7.0, 12.0).looking_at(Vec3::new(0.0, 1.0, 0.0), Vec3::Y),
         camera::EditorCameraTag,
+        persistence::NotInScene,
     ));
 }

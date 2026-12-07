@@ -30,7 +30,7 @@ use bevy::prelude::*;
 use bevy_egui::{egui, EguiContext, EguiPrimaryContextPass, PrimaryEguiContext};
 
 use crate::assets::AssetBrowserState;
-use crate::camera::{CameraFocusRequest, EditorCamera, ViewportRect};
+use crate::camera::ViewportRect;
 use crate::core::{EditorState, Selection};
 use crate::editor::{CommandQueue, EditorCommand};
 use crate::inspector::InspectorState;
@@ -335,24 +335,5 @@ pub fn apply_camera_viewport(world: &mut World, rect: ViewportRect, scale: f32) 
             physical_size: UVec2::new(width, height),
             ..default()
         });
-    }
-}
-
-/// Small rounded chip used by the toolbar and viewport overlays.
-pub fn chip(ui: &mut egui::Ui, text: &str, color: egui::Color32, theme: Theme) {
-    let font = egui::FontId::proportional(10.0);
-    let galley = ui.painter().layout_no_wrap(text.to_string(), font, color);
-    let padding = egui::vec2(6.0, 2.0);
-    let size = galley.size() + padding * 2.0;
-    let (rect, _response) = ui.allocate_exact_size(size, egui::Sense::hover());
-    ui.painter().rect_filled(rect, 6.0, theme.panel_bg_alt());
-    ui.painter().galley(rect.min + padding, galley, color);
-}
-
-/// Framing helper shared by the toolbars and menus.
-pub fn frame_entity(world: &mut World, entity: Entity) {
-    if let Some(transform) = world.get::<GlobalTransform>(entity).copied() {
-        world.resource_mut::<CameraFocusRequest>().target =
-            Some((transform.translation(), 1.6));
     }
 }
