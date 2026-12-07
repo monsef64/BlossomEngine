@@ -9,6 +9,43 @@
   <body>
     <canvas id="viewport"></canvas>
 
+    <aside id="lighting-panel" aria-label="Lighting controls">
+      <header>
+        <span class="panel-dot"></span>
+        <h2>Realtime lighting</h2>
+      </header>
+
+      <label class="row">
+        <span>Time of day</span>
+        <output id="todValue">08:38</output>
+      </label>
+      <input id="tod" type="range" min="0" max="24" step="0.05" value="8.64" />
+      <div class="presets">
+        <button type="button" data-tod="6.3">Dawn</button>
+        <button type="button" data-tod="12">Noon</button>
+        <button type="button" data-tod="18.5">Dusk</button>
+        <button type="button" data-tod="0">Night</button>
+      </div>
+
+      <label class="row toggle">
+        <span>Day/night cycle</span>
+        <input id="autoCycle" type="checkbox" />
+      </label>
+
+      <label class="row toggle">
+        <span>Shadows</span>
+        <input id="shadows" type="checkbox" checked />
+      </label>
+
+      <label class="row">
+        <span>Shadow quality</span>
+        <output id="qualityValue">High</output>
+      </label>
+      <input id="quality" type="range" min="0" max="3" step="1" value="3" />
+
+      <p class="panel-note">Sun, sky and shadow maps update every frame.</p>
+    </aside>
+
     <div id="hud">
       <div class="brand">
         <span class="dot"></span>
