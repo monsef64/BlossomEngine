@@ -10,9 +10,10 @@ use std::collections::HashMap;
 use crate::persistence::SceneUuid;
 
 /// The primitive families the editor can spawn.
-#[derive(Component, Clone, Copy, Debug, PartialEq, Eq, Reflect)]
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq, Default, Reflect)]
 #[reflect(Component, Default)]
 pub enum PrimitiveShape {
+    #[default]
     Cube,
     Sphere,
     Cylinder,

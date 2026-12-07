@@ -189,6 +189,10 @@ pub fn sync_scene_graph(world: &mut World) {
         let Ok(entity_ref) = world.get_entity(entity) else {
             continue;
         };
+        // Editor-only helpers (gizmo bodies, probe shapes) never appear in the outliner.
+        if entity_ref.contains::<NotInScene>() {
+            continue;
+        }
         let kind = classify(&entity_ref);
         let name = entity_ref
             .get::<Name>()
