@@ -135,6 +135,7 @@ pub fn begin_drag_from_pick(
     state: Res<EditorState>,
     transforms: Query<&GlobalTransform>,
     mut drag: ResMut<DragState>,
+    mut commands_queue: ResMut<crate::editor::CommandQueue>,
     mut transforms_mut: Query<&mut Transform>,
 ) {
     if !buttons.just_pressed(MouseButton::Left) || drag.axis.is_some() {
@@ -179,6 +180,16 @@ pub fn begin_drag_from_pick(
     let Ok(start_transform) = transforms_mut.get_mut(entity) else {
         return;
     };
+    // One undo entry per drag, recorded before the first mutation. The command runs after
+    // this set, but on the press frame the drag delta is still zero, so the snapshot is
+    // taken against the untouched transform.
+    let label = match state.tool {
+        ToolMode::Translate => "Move",
+        ToolMode::Rotate => "Rotate",
+        ToolMode::Scale => "Scale",
+        ToolMode::Select => "Transform",
+    };
+    commands_queue.push(crate::editor::EditorCommand::SnapshotSave(label.into()));
     drag.axis = Some(axis);
     drag.entity = Some(entity);
     drag.start_transform = Some(*start_transform);
