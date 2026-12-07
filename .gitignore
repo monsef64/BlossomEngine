@@ -2,3 +2,10 @@ node_modules/
 dist/
 .DS_Store
 *.log
+
+# Rust
+/target
+**/*.rs.bk
+
+# Editor runtime state (scenes in editor/assets/scenes are meant to be committed)
+editor/assets/editor_settings.json

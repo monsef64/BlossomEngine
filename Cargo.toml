@@ -1,0 +1,6 @@
+[workspace]
+members = ["editor"]
+resolver = "2"
+
+# `cargo run` from the repository root launches the editor.
+default-members = ["editor"]
