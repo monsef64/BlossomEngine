@@ -6,7 +6,7 @@
 use bevy::prelude::*;
 
 /// Settings for the rendered world rather than the editor UI.
-#[derive(Resource, Clone, Debug)]
+#[derive(Resource, Clone, Debug, PartialEq)]
 pub struct WorldSettings {
     /// Viewport sky color (linear-ish sRGB components).
     pub sky_color: [f32; 3],

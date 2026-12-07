@@ -414,6 +414,10 @@ fn execute_command(world: &mut World, command: EditorCommand) {
                 .push_undo(Snapshot { label, doc });
         }
         EditorCommand::Play => {
+            // No `SnapshotSave` here on purpose: playback is currently read-only (nothing in
+            // the editor mutates the scene while it runs), so pushing a snapshot would only
+            // clutter the undo stack and clear redo. Revisit if a runtime system starts
+            // writing to components.
             let mut state = world.resource_mut::<EditorState>();
             state.play_mode = PlayMode::Playing;
             state.status = "Playing".into();

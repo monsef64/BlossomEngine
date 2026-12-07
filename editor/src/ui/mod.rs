@@ -80,7 +80,12 @@ impl EditorUi {
                     browser
                 }),
             logs: world.remove_resource::<ConsoleLogs>().unwrap_or_default(),
-            world: world.remove_resource::<WorldSettings>().unwrap_or_default(),
+            // Cloned rather than removed: the resource stays in the world so `restore` can
+            // tell whether the panel actually changed it.
+            world: world
+                .get_resource::<WorldSettings>()
+                .cloned()
+                .unwrap_or_default(),
             minimap: world.remove_resource::<MinimapState>().unwrap_or_default(),
             open_scene: world.remove_resource::<OpenScene>().unwrap_or_default(),
             commands: Vec::new(),
@@ -99,7 +104,13 @@ impl EditorUi {
         world.insert_resource(self.inspector);
         world.insert_resource(self.browser);
         world.insert_resource(self.logs);
-        world.insert_resource(self.world);
+        // Only re-insert when something actually changed: `apply_world_settings` reacts to
+        // `is_changed()`, and a blind insert every frame would rewrite the clear color
+        // (and re-run the whole system) 60 times a second.
+        let world_changed = world.get_resource::<WorldSettings>() != Some(&self.world);
+        if world_changed {
+            world.insert_resource(self.world);
+        }
         world.insert_resource(self.minimap);
         world.insert_resource(self.open_scene);
         self.commands
