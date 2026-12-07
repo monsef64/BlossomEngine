@@ -55,7 +55,12 @@ pub fn viewport(ui: &mut egui::Ui, editor: &mut EditorUi, world: &mut World) {
     }
 
     // ---- click picking ----
-    if response.clicked() {
+    // A click that ended a gizmo drag must not also re-pick the object under the cursor.
+    let dragging = world
+        .get_resource::<crate::gizmo_tools::DragState>()
+        .map(|drag| drag.axis.is_some())
+        .unwrap_or(false);
+    if response.clicked() && !dragging {
         if let Some(pointer) = response.interact_pointer_pos() {
             if let Some(hit) = pick(world, Vec2::new(pointer.x, pointer.y)) {
                 let additive = ui.input(|input| input.modifiers.shift);

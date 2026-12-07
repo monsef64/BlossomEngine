@@ -7,7 +7,6 @@
 
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
-use bevy_egui::input::EguiWantsInput;
 
 use crate::camera::{screen_ray, EditorCameraTag, ViewportRect};
 use crate::core::{EditorState, Selection, ToolMode};
@@ -130,7 +129,6 @@ pub fn axis_under_cursor(
 pub fn begin_drag_from_pick(
     buttons: Res<ButtonInput<MouseButton>>,
     window: Query<&Window, With<PrimaryWindow>>,
-    egui_wants: Res<EguiWantsInput>,
     viewport: Option<Res<ViewportRect>>,
     cameras: Query<(&Camera, &GlobalTransform), With<EditorCameraTag>>,
     selection: Res<Selection>,
@@ -154,8 +152,9 @@ pub fn begin_drag_from_pick(
     let Some(pointer) = window.cursor_position() else {
         return;
     };
-    // Panels own their area; don't fight them for clicks.
-    if egui_wants.wants_pointer_input() || !viewport.contains(pointer) {
+    // The viewport rectangle only covers the 3D area, so panels never overlap it;
+    // egui's own pointer capture would otherwise swallow every viewport click.
+    if !viewport.contains(pointer) {
         return;
     }
     let Ok((camera, camera_transform)) = cameras.single() else {

@@ -180,8 +180,7 @@ pub fn editor_camera_controller(
                 && pos.x <= vp_min.x + vp_size.x
                 && pos.y <= vp_min.y + vp_size.y
         })
-        .unwrap_or(false)
-        && !egui_wants.wants_pointer_input();
+        .unwrap_or(false);
 
     // ---- mouse deltas / scroll, accumulated ----
     let mut delta = Vec2::ZERO;

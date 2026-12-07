@@ -259,16 +259,19 @@ pub fn draw_editor_ui(world: &mut World) {
     // ---- floating dialogs ----
     menu::dialogs(&ctx, &mut ui, world);
 
-    // ---- persist panel sizes + commands ----
+    // ---- persist panel sizes + queue commands ----
     let commands = ui.restore(world);
-    for command in commands {
-        world
-            .resource_mut::<CommandQueue>()
-            .push(command);
-    }
 
-    // Execute immediately so pressing a button has visible effect this frame.
-    crate::editor::run_commands(world);
+    // Apply the commands right away so a click has a visible effect in the same frame.
+    // egui may run the shell twice per frame (layout multi-pass) and would then report the
+    // same click again, so later passes drop their commands instead of applying them twice.
+    if ctx.current_pass_index() == 0 && !commands.is_empty() {
+        {
+            let mut queue = world.resource_mut::<CommandQueue>();
+            queue.commands.extend(commands);
+        }
+        crate::editor::run_commands(world);
+    }
 }
 
 /// Keeps derived UI state consistent after the panels ran.
