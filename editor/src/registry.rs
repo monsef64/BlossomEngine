@@ -67,7 +67,7 @@ pub fn collect_addable_types(world: &mut World) {
     for registration in registry.type_registry_iter() {
         if registration.data::<ReflectComponent>().is_some()
             && registration
-                .data::<bevy::ecs::reflect::ReflectDefault>()
+                .data::<bevy::reflect::std_traits::ReflectDefault>()
                 .is_some()
         {
             components.push(registration.type_info().type_path());

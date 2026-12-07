@@ -7,6 +7,7 @@
 
 use bevy::ecs::reflect::{AppTypeRegistry, ReflectComponent};
 use bevy::prelude::*;
+use bevy::reflect::std_traits::ReflectDefault;
 use bevy::reflect::{PartialReflect, ReflectRef};
 use bevy_egui::egui::{self, Color32, DragValue, RichText, Ui};
 
@@ -1024,10 +1025,7 @@ fn add_component_menu(
                 }
             }
             // Only components that can be default-constructed are useful here.
-            if registration
-                .data::<bevy::ecs::reflect::ReflectDefault>()
-                .is_none()
-            {
+            if registration.data::<ReflectDefault>().is_none() {
                 continue;
             }
             let label = component_label(&path);
@@ -1067,7 +1065,7 @@ fn insert_component(world: &mut World, entity: Entity, path: &str) {
     let Some(registration) = registry_read.get_with_type_path(path) else {
         return;
     };
-    let Some(reflect_default) = registration.data::<bevy::ecs::reflect::ReflectDefault>() else {
+    let Some(reflect_default) = registration.data::<ReflectDefault>() else {
         return;
     };
     let Some(reflect_component) = registration.data::<ReflectComponent>() else {
