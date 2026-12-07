@@ -125,12 +125,13 @@ pub fn outliner(ui: &mut egui::Ui, editor: &mut EditorUi) {
     ui.separator();
 
     // ---- footer actions ----
-    // Disabled while playing: `run_commands` refuses scene edits outside edit mode, and a
-    // click that only produces "Stop playback to edit the scene" is just noise.
-    let has_selection = editor.selection.count() > 0 && editing;
+    // Deleting and duplicating are refused by `run_commands` outside edit mode, so they are
+    // greyed out while playing; framing only moves the camera and stays available.
+    let has_selection = editor.selection.count() > 0;
+    let can_edit = has_selection && editing;
     ui.horizontal(|ui| {
         if ui
-            .add_enabled(has_selection, egui::Button::new(RichText::new("⌦ Delete").size(11.0)))
+            .add_enabled(can_edit, egui::Button::new(RichText::new("⌦ Delete").size(11.0)))
             .clicked()
         {
             editor.push(EditorCommand::SnapshotSave("Delete".into()));
@@ -138,7 +139,7 @@ pub fn outliner(ui: &mut egui::Ui, editor: &mut EditorUi) {
         }
         if ui
             .add_enabled(
-                has_selection,
+                can_edit,
                 egui::Button::new(RichText::new("⧉ Duplicate").size(11.0)),
             )
             .clicked()
@@ -374,37 +375,53 @@ fn draw_node(
         }
     }
 
-    // Context menu.
+    // Context menu. Everything that edits the document is greyed out while playing.
+    let editing = editor.state.play_mode.is_editing();
     response.context_menu(|ui| {
         if ui.button("Frame selection").clicked() {
             editor.selection.set_single(*entity);
             commands.push(EditorCommand::FrameSelection);
             ui.close();
         }
-        if ui.button("Rename").clicked() {
+        if ui
+            .add_enabled(editing, egui::Button::new("Rename"))
+            .clicked()
+        {
             editor.scratch.renaming = Some(*entity);
             editor.scratch.rename_buffer = node.name.clone();
             ui.close();
         }
-        if ui.button("Duplicate").clicked() {
+        if ui
+            .add_enabled(editing, egui::Button::new("Duplicate"))
+            .clicked()
+        {
             editor.selection.set_single(*entity);
             commands.push(EditorCommand::SnapshotSave("Duplicate".into()));
             commands.push(EditorCommand::Duplicate);
             ui.close();
         }
-        if ui.button("Detach to root").clicked() {
+        if ui
+            .add_enabled(editing, egui::Button::new("Detach to root"))
+            .clicked()
+        {
             *reparented = Some((*entity, None));
             ui.close();
         }
         if ui
-            .button(if node.visible { "Hide" } else { "Show" })
+            .add_enabled(
+                editing,
+                egui::Button::new(if node.visible { "Hide" } else { "Show" }),
+            )
             .clicked()
         {
             *visibility = Some((*entity, !node.visible));
             ui.close();
         }
         ui.separator();
-        if ui.button("Delete").clicked() {
+        if ui
+            .add_enabled(editing, egui::Button::new("Delete"))
+            .clicked()
+        {
             editor.selection.set_single(*entity);
             commands.push(EditorCommand::SnapshotSave("Delete".into()));
             commands.push(EditorCommand::Delete);
