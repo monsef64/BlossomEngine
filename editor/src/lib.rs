@@ -86,9 +86,12 @@ impl Plugin for EditorPlugin {
 
         // egui gets its own full-window camera: the 3D camera is restricted to the
         // viewport rectangle, and bevy_egui sizes the UI to its host camera's viewport.
-        app.world_mut()
-            .resource_mut::<EguiGlobalSettings>()
-            .auto_create_primary_context = false;
+        // (`EguiPlugin` must be added first; the guard keeps a different order from panicking.)
+        if let Some(mut settings) =
+            app.world_mut().get_resource_mut::<EguiGlobalSettings>()
+        {
+            settings.auto_create_primary_context = false;
+        }
 
         // Startup: cameras first, then either reopen the last scene or seed one.
         app.add_systems(
