@@ -335,6 +335,7 @@ pub fn right_panel(ui: &mut egui::Ui, editor: &mut EditorUi, world: &mut World) 
         &mut editor.inspector,
         selection,
         &editor.graph,
+        editor.state.play_mode.is_editing(),
     );
 }
 

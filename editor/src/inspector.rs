@@ -117,6 +117,9 @@ fn color_from_egui(color: Color32) -> Color {
 }
 
 /// Draws the inspector for the selected entity.
+///
+/// While playback is running the fields are read-only: editing components directly is a
+/// document change, and the editor only allows those in edit mode.
 pub fn draw_inspector(
     ui: &mut Ui,
     world: &mut World,
@@ -124,6 +127,7 @@ pub fn draw_inspector(
     state: &mut InspectorState,
     selection: crate::core::Selection,
     graph: &SceneGraph,
+    editable: bool,
 ) {
     ui.horizontal(|ui| {
         ui.label(
@@ -166,7 +170,7 @@ pub fn draw_inspector(
                 .color(theme.text_weak()),
         );
     });
-    if new_name != name {
+    if editable && new_name != name {
         if let Some(mut entity_name) = world.get_mut::<Name>(entity) {
             *entity_name = Name::new(new_name);
         } else {
@@ -174,6 +178,11 @@ pub fn draw_inspector(
         }
     }
     ui.add_space(4.0);
+    // Everything below edits component data, so the whole rest of the panel is read-only
+    // while the scene is playing. (`set_enabled(false)` disables from here on.)
+    if !editable {
+        ui.set_enabled(false);
+    }
 
     // ---- collect component paths ----
     let mut paths: Vec<String> = Vec::new();
