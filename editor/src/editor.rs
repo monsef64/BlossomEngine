@@ -197,6 +197,7 @@ fn execute_command(world: &mut World, command: EditorCommand) {
                 }
                 world.resource_mut::<Selection>().clear();
                 world.resource_mut::<EditorState>().status = format!("Opened {}", document.name);
+                remember_scene(&path);
             }
             Err(error) => bevy::log::error!("Failed to open {path:?}: {error}"),
         },
@@ -208,6 +209,7 @@ fn execute_command(world: &mut World, command: EditorCommand) {
                         world.resource_mut::<OpenScene>().modified = false;
                         world.resource_mut::<EditorState>().status =
                             format!("Saved {}", path.display());
+                        remember_scene(&path);
                     }
                     Err(error) => bevy::log::error!("Save failed: {error}"),
                 },
@@ -228,6 +230,7 @@ fn execute_command(world: &mut World, command: EditorCommand) {
                         open.path = Some(path.clone());
                         open.modified = false;
                     }
+                    remember_scene(&path);
                     world.resource_mut::<EditorState>().status =
                         format!("Saved {}", path.display());
                 }
@@ -557,6 +560,17 @@ pub fn startup_scene(world: &mut World) {
     seed_starter_scene(world);
     world.resource_mut::<EditorState>().status =
         format!("Welcome to BlossomEngine 0.1 — {} presets ready", AssetKind::all().len());
+}
+
+/// Remembers the scene as "last opened" so the editor reopens it next launch.
+fn remember_scene(path: &std::path::Path) {
+    let mut settings = persistence::EditorSettings::load();
+    let stored = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    if settings.last_scene.as_deref() == Some(stored.as_path()) {
+        return;
+    }
+    settings.last_scene = Some(stored);
+    settings.save();
 }
 
 fn sanitize(name: &str) -> String {
