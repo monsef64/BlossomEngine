@@ -1,0 +1,26 @@
+name: Linux x64
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build and test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libx11-dev libgl1-mesa-dev xvfb xauth
+      - name: Build
+        run: make
+      - name: Smoke test
+        run: xvfb-run -a ./build/blossomengine --smoke-test
+      - name: Upload Linux x64 executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: blossomengine-linux-x64
+          path: build/blossomengine
+          if-no-files-found: error

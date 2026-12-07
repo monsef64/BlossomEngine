@@ -1,47 +1,19 @@
 # BlossomEngine
 
-Blossom Engine is a lightweight 2D/3D game engine for building colorful, responsive games.
-It combines flexible 2D tools with real-time 3D rendering, giving creators one simple
-workspace to bring their ideas to life.
+A minimal C and raylib 3D scene: a 64 × 64 grid of one-unit cells, a cube at the center, and a fixed camera looking at the scene. Close the window or press Escape to quit.
 
-## Demo scene
+## Build and run (Linux x86-64)
 
-The current scene is the base playground for the engine:
+The repository includes the prebuilt raylib 5.5 static library and header; no raylib source checkout or network access is needed to build. On Debian/Ubuntu, install the compiler and system dependencies first:
 
-- a **60 × 60 unit grid** (`GridHelper`, one cell per unit) with a highlighted border
-- a **box** standing at the world origin with soft shadows
-- a **camera looking at the box** using orbit controls
-- **freecam mode** toggled with <kbd>F</kbd> — the mouse is captured with Pointer Lock
-  for first-person look, plus a drag-to-look fallback when pointer lock is unavailable
-
-## Controls
-
-| Input | Orbit view (default) | Freecam (press <kbd>F</kbd>) |
-| --- | --- | --- |
-| Left mouse | orbit around the box | captured mouse look |
-| Right mouse | pan | — |
-| Wheel | zoom | — |
-| <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> | — | fly / strafe |
-| <kbd>Space</kbd> / <kbd>C</kbd> | — | move up / down |
-| <kbd>Shift</kbd> | — | speed boost |
-| <kbd>F</kbd> | enter freecam | back to orbit |
-| <kbd>Esc</kbd> | — | release mouse / exit freecam |
-
-## Getting started
-
-```bash
-npm install
-npm run dev      # dev server on http://localhost:5173
-npm run build    # production build into dist/
-npm run preview  # serve the production build
+```sh
+sudo apt-get install build-essential libx11-dev libgl1-mesa-dev
+make
+./build/blossomengine
 ```
 
-## Project layout
+A working X11 display with OpenGL support is required to run it (Wayland desktops can use XWayland). `make clean` removes the executable. The included library is for **Linux x86-64** only. The GitHub Actions workflow builds and smoke-tests it on Linux x64 and uploads the executable as an artifact.
 
-```
-index.html            canvas + HUD
-src/main.js           renderer, cameras, mode switching, loop
-src/world/scene.js    lighting, 60x60 grid, border, box
-src/camera/freecam.js pointer-locked freecam controller
-src/styles.css        HUD styling
-```
+## Third-party library
+
+`vendor/raylib` contains the raylib 5.5 Linux amd64 prebuilt static library and matching header from the [official raylib release](https://github.com/raysan5/raylib/releases/tag/5.5), distributed via [`@cosmic-ts/raylib-linux-x64` 5.5.0-cosmic.1](https://www.npmjs.com/package/@cosmic-ts/raylib-linux-x64/v/5.5.0-cosmic.1). raylib is licensed under the zlib/libpng license; see `vendor/raylib/LICENSE`.
