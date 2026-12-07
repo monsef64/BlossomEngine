@@ -78,7 +78,9 @@ cargo build --release -p blossom-editor
 | Move camera | `WASD` in fly mode, or with `Alt` held |
 | Duplicate / copy / paste / delete | `Ctrl+D` / `Ctrl+C` / `Ctrl+V` / `Del` |
 | Undo / redo | `Ctrl+Z` / `Ctrl+Shift+Z` |
-| Save / new scene / play-stop | `Ctrl+S` / `Ctrl+N` / `Space` |
+| Save / save as / new scene | `Ctrl+S` / `Ctrl+Shift+S` / `Ctrl+N` |
+| Play / stop playback | `Space` or `F5` |
+| Toggle fly / orbit camera | toolbar button (✈) |
 
 ## Project layout
 
@@ -140,3 +142,10 @@ MIT — see [LICENSE](LICENSE).
   `inspector::draw_component` only when a component deserves a richer widget.
 * Scene files store components through `TypedReflectSerializer`; handles, hierarchy and
   editor-only markers are skipped and rebuilt on load (`persistence::rebuild_render_components`).
+* Editing commands (spawn, delete, duplicate, paste, undo/redo, renames, gizmo drags) are
+  refused while playback is running, and the Create/Edit menus plus the outliner's Create
+  button are disabled, so a running scene can't be edited out from under itself.
+* Every mutating command pushes a `SnapshotSave` first; gizmo drags do the same when the
+  drag starts, so one drag is one undo step.
+* `.github/workflows/ci.yml` builds the crate, runs clippy and reports `cargo fmt --check`
+  (non-blocking). Run those three locally before opening a pull request.
