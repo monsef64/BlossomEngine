@@ -414,13 +414,16 @@ fn draw_reflected(
 
     match value.reflect_ref() {
         ReflectRef::Struct(inner) => {
-            let len = inner.field_len();
-            for index in 0..len {
+            // Snapshot the fields first: the `inner` borrow lives as long as this match
+            // arm, and the write-back below needs `&mut *value`.
+            let mut fields: Vec<(String, Box<dyn PartialReflect>)> = Vec::new();
+            for index in 0..inner.field_len() {
                 let name = inner.name_at(index).unwrap_or("?").to_string();
-                let Some(field) = inner.field_at(index) else {
-                    continue;
-                };
-                let mut cloned = field.clone_value();
+                if let Some(field) = inner.field_at(index) {
+                    fields.push((name, field.clone_value()));
+                }
+            }
+            for (index, (name, mut cloned)) in fields.into_iter().enumerate() {
                 let mut field_changed = false;
                 ui.horizontal(|ui| {
                     ui.label(
@@ -447,12 +450,14 @@ fn draw_reflected(
             }
         }
         ReflectRef::TupleStruct(inner) => {
-            let len = inner.field_len();
-            for index in 0..len {
-                let Some(field) = inner.field(index) else {
-                    continue;
-                };
-                let mut cloned = field.clone_value();
+            // Same snapshot-then-write pattern as the struct arm above.
+            let mut fields: Vec<Box<dyn PartialReflect>> = Vec::new();
+            for index in 0..inner.field_len() {
+                if let Some(field) = inner.field(index) {
+                    fields.push(field.clone_value());
+                }
+            }
+            for (index, mut cloned) in fields.into_iter().enumerate() {
                 let mut field_changed = false;
                 ui.horizontal(|ui| {
                     ui.label(
