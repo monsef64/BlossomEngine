@@ -66,7 +66,7 @@ jobs:
         run: cargo fmt --all --check
 
       - name: Upload the editor binary
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: blossom-editor-linux-x86_64
           path: target/x86_64-unknown-linux-gnu/debug/blossom-editor
