@@ -177,9 +177,12 @@ pub enum LeftTab {
 }
 
 /// Clones the primary egui context so the shell can be drawn with `&mut World` access.
+///
+/// `EguiContext::get_mut` is used instead of `get` because the immutable accessor is behind
+/// bevy_egui's non-default `immutable_ctx` feature.
 fn primary_ctx(world: &mut World) -> Option<egui::Context> {
-    let mut query = world.query_filtered::<&EguiContext, With<PrimaryEguiContext>>();
-    let ctx = query.iter(world).next()?.get().clone();
+    let mut query = world.query_filtered::<&mut EguiContext, With<PrimaryEguiContext>>();
+    let ctx = query.iter_mut(world).next()?.get_mut().clone();
     Some(ctx)
 }
 
