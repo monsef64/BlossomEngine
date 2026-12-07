@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BlossomEngine — Box &amp; Grid</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <canvas id="viewport"></canvas>
+
+    <div id="hud">
+      <div class="brand">
+        <span class="dot"></span>
+        <span>BlossomEngine</span>
+      </div>
+
+      <div class="mode" id="mode">
+        <span class="mode-label" id="modeLabel">Orbit view</span>
+      </div>
+
+      <div class="hint">
+        <div><kbd>F</kbd> toggle freecam (captures mouse)</div>
+        <div class="orbit-help"><kbd>Drag</kbd> orbit · <kbd>Right-drag</kbd> pan · <kbd>Wheel</kbd> zoom</div>
+        <div class="free-help hidden"><kbd>WASD</kbd> move · <kbd>Space</kbd>/<kbd>C</kbd> up/down · <kbd>Shift</kbd> boost · <kbd>Esc</kbd> exit</div>
+      </div>
+    </div>
+
+    <div id="crosshair" class="hidden"></div>
+
+    <div id="capture" class="hidden">
+      <div class="capture-card">
+        <strong>Freecam</strong>
+        <p>Click to capture the mouse</p>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
