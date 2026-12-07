@@ -449,7 +449,7 @@ fn draw_reflected(
         ReflectRef::TupleStruct(inner) => {
             let len = inner.field_len();
             for index in 0..len {
-                let Some(field) = inner.field_at(index) else {
+                let Some(field) = inner.field(index) else {
                     continue;
                 };
                 let mut cloned = field.clone_value();
@@ -624,7 +624,7 @@ fn axis_color(axis: char) -> Color32 {
 }
 
 fn draw_transform(ui: &mut Ui, world: &mut World, entity: Entity, theme: Theme) {
-    let Ok(mut transform) = world.get_mut::<Transform>(entity) else {
+    let Some(mut transform) = world.get_mut::<Transform>(entity) else {
         ui.label(RichText::new("No Transform").color(theme.text_weak()));
         return;
     };
@@ -877,7 +877,7 @@ fn draw_standard_material(ui: &mut Ui, _world: &mut World, _entity: Entity, them
 }
 
 fn draw_point_light(ui: &mut Ui, world: &mut World, entity: Entity, theme: Theme) {
-    let Ok(mut light) = world.get_mut::<PointLight>(entity) else {
+    let Some(mut light) = world.get_mut::<PointLight>(entity) else {
         return;
     };
     ui.horizontal(|ui| {
@@ -907,7 +907,7 @@ fn draw_point_light(ui: &mut Ui, world: &mut World, entity: Entity, theme: Theme
 }
 
 fn draw_directional_light(ui: &mut Ui, world: &mut World, entity: Entity, theme: Theme) {
-    let Ok(mut light) = world.get_mut::<DirectionalLight>(entity) else {
+    let Some(mut light) = world.get_mut::<DirectionalLight>(entity) else {
         return;
     };
     ui.horizontal(|ui| {
@@ -929,7 +929,7 @@ fn draw_directional_light(ui: &mut Ui, world: &mut World, entity: Entity, theme:
 }
 
 fn draw_spot_light(ui: &mut Ui, world: &mut World, entity: Entity, theme: Theme) {
-    let Ok(mut light) = world.get_mut::<SpotLight>(entity) else {
+    let Some(mut light) = world.get_mut::<SpotLight>(entity) else {
         return;
     };
     ui.horizontal(|ui| {
@@ -965,7 +965,7 @@ fn draw_spot_light(ui: &mut Ui, world: &mut World, entity: Entity, theme: Theme)
 }
 
 fn draw_visibility(ui: &mut Ui, world: &mut World, entity: Entity, theme: Theme) {
-    let Ok(mut visibility) = world.get_mut::<Visibility>(entity) else {
+    let Some(mut visibility) = world.get_mut::<Visibility>(entity) else {
         return;
     };
     let visible = *visibility != Visibility::Hidden;
@@ -986,7 +986,7 @@ fn draw_visibility(ui: &mut Ui, world: &mut World, entity: Entity, theme: Theme)
 }
 
 fn draw_camera(ui: &mut Ui, world: &mut World, entity: Entity, theme: Theme) {
-    let Ok(mut camera) = world.get_mut::<Camera>(entity) else {
+    let Some(mut camera) = world.get_mut::<Camera>(entity) else {
         return;
     };
     ui.checkbox(&mut camera.is_active, "Active");

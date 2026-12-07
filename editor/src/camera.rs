@@ -310,7 +310,9 @@ pub fn screen_ray(
     camera
         .viewport_to_world(camera_transform, screen)
         .ok()
-        .map(|ray| (ray.origin, ray.direction))
+        // `Ray3d::direction` is a `Dir3`; unwrap it to a plain `Vec3` so the ray can be
+        // stored in a resource and fed back into the drag maths.
+        .map(|ray| (ray.origin, *ray.direction))
 }
 
 /// Convenience wrapper that looks the editor camera up in the world.

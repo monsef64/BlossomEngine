@@ -92,7 +92,7 @@ fn skip_type(registration: &TypeRegistration) -> bool {
 pub fn collect_tree(world: &World, entity: Entity, out: &mut Vec<Entity>) {
     out.push(entity);
     if let Some(children) = world.get::<Children>(entity) {
-        for child in children.iter().copied().collect::<Vec<_>>() {
+        for child in children.iter().copied().collect::<Vec<Entity>>() {
             collect_tree(world, child, out);
         }
     }
