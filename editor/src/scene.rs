@@ -206,7 +206,7 @@ pub fn sync_scene_graph(world: &mut World) {
         let parent = entity_ref.get::<ChildOf>().map(|c| c.parent());
         let children: Vec<Entity> = entity_ref
             .get::<Children>()
-            .map(|c| c.iter().copied().collect())
+            .map(|c| c.to_vec())
             .unwrap_or_default();
         let position = entity_ref
             .get::<GlobalTransform>()

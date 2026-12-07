@@ -629,23 +629,30 @@ fn draw_transform(ui: &mut Ui, world: &mut World, entity: Entity, theme: Theme) 
         return;
     };
 
-    // Position.
+    // Position. Editing through a `DragValue` on each component borrows the guard three
+    // times inside one closure, so edit a plain copy and write it back afterwards.
+    let mut translation = [transform.translation.x, transform.translation.y, transform.translation.z];
+    let mut position_changed = false;
     ui.horizontal(|ui| {
         ui.label(RichText::new("Position").size(11.0).color(theme.text_weak()));
-        for (axis, value) in [
-            ('X', &mut transform.translation.x),
-            ('Y', &mut transform.translation.y),
-            ('Z', &mut transform.translation.z),
-        ] {
-            ui.label(RichText::new(axis.to_string()).size(10.0).color(axis_color(axis)));
-            ui.add(
-                DragValue::new(value)
-                    .speed(0.01)
-                    .fixed_decimals(3)
-                    .max_decimals(4),
-            );
+        for (index, axis) in ['X', 'Y', 'Z'].iter().enumerate() {
+            ui.label(RichText::new(axis.to_string()).size(10.0).color(axis_color(*axis)));
+            if ui
+                .add(
+                    DragValue::new(&mut translation[index])
+                        .speed(0.01)
+                        .fixed_decimals(3)
+                        .max_decimals(4),
+                )
+                .changed()
+            {
+                position_changed = true;
+            }
         }
     });
+    if position_changed {
+        transform.translation = Vec3::from_array(translation);
+    }
 
     // Rotation as Euler degrees.
     let (ex, ey, ez) = transform.rotation.to_euler(EulerRot::YXZ);
@@ -676,21 +683,30 @@ fn draw_transform(ui: &mut Ui, world: &mut World, entity: Entity, theme: Theme) 
         );
     }
 
-    // Scale with a reset button.
+    // Scale with a reset button (same copy-then-write-back dance as the position row).
+    let mut scale = [transform.scale.x, transform.scale.y, transform.scale.z];
+    let mut scale_changed = false;
+    let mut reset_scale = false;
     ui.horizontal(|ui| {
         ui.label(RichText::new("Scale").size(11.0).color(theme.text_weak()));
-        for (axis, value) in [
-            ('X', &mut transform.scale.x),
-            ('Y', &mut transform.scale.y),
-            ('Z', &mut transform.scale.z),
-        ] {
-            ui.label(RichText::new(axis.to_string()).size(10.0).color(axis_color(axis)));
-            ui.add(DragValue::new(value).speed(0.01).fixed_decimals(3));
+        for (index, axis) in ['X', 'Y', 'Z'].iter().enumerate() {
+            ui.label(RichText::new(axis.to_string()).size(10.0).color(axis_color(*axis)));
+            if ui
+                .add(DragValue::new(&mut scale[index]).speed(0.01).fixed_decimals(3))
+                .changed()
+            {
+                scale_changed = true;
+            }
         }
         if ui.small_button("1").on_hover_text("Reset scale").clicked() {
-            transform.scale = Vec3::ONE;
+            reset_scale = true;
         }
     });
+    if reset_scale {
+        transform.scale = Vec3::ONE;
+    } else if scale_changed {
+        transform.scale = Vec3::from_array(scale);
+    }
 }
 
 fn draw_shape_params(ui: &mut Ui, world: &mut World, entity: Entity, theme: Theme) {

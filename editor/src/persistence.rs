@@ -92,7 +92,7 @@ fn skip_type(registration: &TypeRegistration) -> bool {
 pub fn collect_tree(world: &World, entity: Entity, out: &mut Vec<Entity>) {
     out.push(entity);
     if let Some(children) = world.get::<Children>(entity) {
-        for child in children.iter().copied().collect::<Vec<Entity>>() {
+        for child in children.to_vec() {
             collect_tree(world, child, out);
         }
     }
@@ -172,7 +172,7 @@ pub fn serialize_subtree(world: &World, root: Entity, doc: &mut SceneDocument) {
 
         if let Some(children) = entity_ref.get::<Children>() {
             // Reverse so popping yields declaration order.
-            for child in children.iter().rev().copied().collect::<Vec<_>>() {
+            for child in children.iter().rev().copied() {
                 stack.push((child, Some(id)));
             }
         }
@@ -214,7 +214,7 @@ pub fn instantiate(world: &mut World, doc: &SceneDocument) -> Result<Vec<Entity>
                 };
                 // `from_reflect` yields a concrete `dyn Reflect`; inserting it also runs the
                 // component's own `FromReflect` logic instead of a raw field copy.
-                let Ok(concrete) = reflect_from_reflect.from_reflect(dynamic.as_reflect()) else {
+                let Ok(concrete) = reflect_from_reflect.from_reflect(dynamic.as_partial_reflect()) else {
                     continue;
                 };
                 let mut entity_mut = world.entity_mut(entity);
