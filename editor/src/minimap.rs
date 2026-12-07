@@ -135,8 +135,7 @@ pub fn draw_minimap_gizmo(
     let forward = transform.forward();
     let right = transform.right();
     let up = transform.up();
-    let near = transform.translation() + *forward * 0.6;
-    let far_distance = 3.2;
+    let far_distance = 3.2f32;
     let aspect = camera.logical_viewport_size().map(|s| s.x / s.y.max(1.0)).unwrap_or(1.6);
     let half_extent = far_distance * (60f32.to_radians() * 0.5).tan() * aspect;
     let far_center = transform.translation() + *forward * (0.6 + far_distance);
