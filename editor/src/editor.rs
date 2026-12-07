@@ -539,6 +539,7 @@ pub fn seed_starter_scene(world: &mut World) {
 
 /// Loads the previously opened scene at startup, or seeds the starter scene.
 pub fn startup_scene(world: &mut World) {
+    persistence::ensure_project_dirs();
     let settings = persistence::EditorSettings::load();
     if let Some(path) = settings.last_scene {
         match persistence::load_scene(world, &path) {

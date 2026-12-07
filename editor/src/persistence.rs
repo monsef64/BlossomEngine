@@ -359,7 +359,11 @@ impl EditorSettings {
 /// hard-coding a relative path.
 pub fn project_dir() -> PathBuf {
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
-    for candidate in [Path::new("editor"), Path::new("."), manifest] {
+    if manifest.join("assets").is_dir() {
+        return manifest.to_path_buf();
+    }
+    // Running the binary from the workspace root or from `editor/`.
+    for candidate in [Path::new("editor"), Path::new(".")] {
         if candidate.join("assets").is_dir() {
             return candidate.to_path_buf();
         }
@@ -374,6 +378,11 @@ pub fn scenes_dir() -> PathBuf {
 
 fn settings_path() -> PathBuf {
     project_dir().join("assets").join("editor_settings.json")
+}
+
+/// Creates the asset directories so the first save always succeeds.
+pub fn ensure_project_dirs() {
+    let _ = std::fs::create_dir_all(scenes_dir());
 }
 
 /// Scans `assets/scenes` for `.blossom` files.

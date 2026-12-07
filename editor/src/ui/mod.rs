@@ -143,6 +143,8 @@ pub struct UiState {
     pub show_left: bool,
     pub show_right: bool,
     pub show_world_settings: bool,
+    /// Layout signature of the last settings write, so the file isn't rewritten per frame.
+    pub last_saved_layout: Option<(u8, i32, i32, i32)>,
     pub show_about: bool,
     pub save_as_dialog: Option<String>,
     pub shortcuts_open: bool,
@@ -158,6 +160,7 @@ impl Default for UiState {
             show_left: true,
             show_right: true,
             show_world_settings: false,
+            last_saved_layout: None,
             show_about: false,
             save_as_dialog: None,
             shortcuts_open: false,
@@ -258,6 +261,23 @@ pub fn draw_editor_ui(world: &mut World) {
 
     // ---- floating dialogs ----
     menu::dialogs(&ctx, &mut ui, world);
+
+    // ---- remember the theme + panel sizes (only on change, to avoid disk churn) ----
+    let layout_key = (
+        theme as u8, // `Theme` is a plain fieldless enum, so the discriminant is a stable key
+        ui.sizes.left.round() as i32,
+        ui.sizes.right.round() as i32,
+        ui.sizes.bottom.round() as i32,
+    );
+    if ui.ui.last_saved_layout != Some(layout_key) {
+        let mut settings = crate::persistence::EditorSettings::load();
+        settings.theme = theme.label().to_string();
+        settings.panel_sizes.left = ui.sizes.left;
+        settings.panel_sizes.right = ui.sizes.right;
+        settings.panel_sizes.bottom = ui.sizes.bottom;
+        settings.save();
+        ui.ui.last_saved_layout = Some(layout_key);
+    }
 
     // ---- persist panel sizes + queue commands ----
     let commands = ui.restore(world);
