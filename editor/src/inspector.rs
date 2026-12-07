@@ -417,7 +417,7 @@ fn draw_reflected(
             let len = inner.field_len();
             for index in 0..len {
                 let name = inner.name_at(index).unwrap_or("?").to_string();
-                let Some(field) = inner.field(index) else {
+                let Some(field) = inner.field_at(index) else {
                     continue;
                 };
                 let mut cloned = field.clone_value();

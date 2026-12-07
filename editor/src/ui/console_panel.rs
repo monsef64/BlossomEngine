@@ -15,15 +15,19 @@ pub fn console(ui: &mut egui::Ui, logs: &mut ConsoleLogs, theme: Theme, open: &m
                 .color(theme.text_weak()),
         );
         ui.separator();
+        // Read the counts before taking `&mut logs`: the label is built first, and both
+        // borrows cannot be live at once.
+        let error_count = logs.error_count();
+        let warn_count = logs.warn_count();
         ui.toggle_value(
             &mut logs.show_error,
-            RichText::new(format!("{} errors", logs.error_count()))
+            RichText::new(format!("{error_count} errors"))
                 .size(11.0)
                 .color(palette::ERROR),
         );
         ui.toggle_value(
             &mut logs.show_warn,
-            RichText::new(format!("{} warnings", logs.warn_count()))
+            RichText::new(format!("{warn_count} warnings"))
                 .size(11.0)
                 .color(palette::WARN),
         );

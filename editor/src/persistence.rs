@@ -214,7 +214,7 @@ pub fn instantiate(world: &mut World, doc: &SceneDocument) -> Result<Vec<Entity>
                 };
                 // `from_reflect` yields a concrete `dyn Reflect`; inserting it also runs the
                 // component's own `FromReflect` logic instead of a raw field copy.
-                let Ok(concrete) = reflect_from_reflect.from_reflect(dynamic.as_partial_reflect()) else {
+                let Ok(concrete) = reflect_from_reflect.from_reflect(dynamic.as_reflect()) else {
                     continue;
                 };
                 let mut entity_mut = world.entity_mut(entity);
