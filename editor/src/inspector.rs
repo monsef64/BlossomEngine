@@ -178,11 +178,6 @@ pub fn draw_inspector(
         }
     }
     ui.add_space(4.0);
-    // Everything below edits component data, so the whole rest of the panel is read-only
-    // while the scene is playing. (`set_enabled(false)` disables from here on.)
-    if !editable {
-        ui.set_enabled(false);
-    }
 
     // ---- collect component paths ----
     let mut paths: Vec<String> = Vec::new();
@@ -240,7 +235,7 @@ pub fn draw_inspector(
                     }
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         // Never let the user delete Transform or the shape params.
-                        if short != "Transform" && short != "ShapeParams" {
+                        if editable && short != "Transform" && short != "ShapeParams" {
                             if ui
                                 .add(
                                     egui::Button::new(
@@ -258,18 +253,24 @@ pub fn draw_inspector(
                 });
 
                 if !collapsed {
-                    let frame = egui::Frame::new()
-                        .fill(theme.panel_bg_alt())
-                        .inner_margin(egui::Margin::symmetric(10, 8))
-                        .corner_radius(egui::CornerRadius::same(8));
-                    frame.show(ui, |ui| {
-                        draw_component(ui, world, entity, path, &short, theme);
+                    // Component fields write straight into the world, so they are only
+                    // interactive in edit mode (headers still collapse while playing).
+                    ui.add_enabled_ui(editable, |ui| {
+                        egui::Frame::new()
+                            .fill(theme.panel_bg_alt())
+                            .inner_margin(egui::Margin::symmetric(10, 8))
+                            .corner_radius(egui::CornerRadius::same(8))
+                            .show(ui, |ui| {
+                                draw_component(ui, world, entity, path, &short, theme);
+                            });
                     });
                 }
                 ui.add_space(4.0);
             }
 
-            add_component_menu(ui, world, &registry, theme, state, entity);
+            ui.add_enabled_ui(editable, |ui| {
+                add_component_menu(ui, world, &registry, theme, state, entity);
+            });
         });
 
     // ---- deferred world edits ----
