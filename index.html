@@ -3,64 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>BlossomEngine — Box &amp; Grid</title>
+    <title>BlossomEngine — raylib</title>
     <link rel="icon" href="data:," />
   </head>
   <body>
-    <canvas id="viewport"></canvas>
+    <canvas id="viewport" tabindex="0"></canvas>
 
-    <aside id="lighting-panel" aria-label="Lighting controls">
-      <header>
-        <span class="panel-dot"></span>
-        <h2>Realtime lighting</h2>
-      </header>
-
-      <label class="row">
-        <span>Time of day</span>
-        <output id="todValue">08:38</output>
-      </label>
-      <input id="tod" type="range" min="0" max="24" step="0.05" value="8.64" />
-      <div class="presets">
-        <button type="button" data-tod="6.3">Dawn</button>
-        <button type="button" data-tod="12">Noon</button>
-        <button type="button" data-tod="18.5">Dusk</button>
-        <button type="button" data-tod="0">Night</button>
-      </div>
-
-      <label class="row toggle">
-        <span>Day/night cycle</span>
-        <input id="autoCycle" type="checkbox" />
-      </label>
-
-      <label class="row toggle">
-        <span>Shadows</span>
-        <input id="shadows" type="checkbox" checked />
-      </label>
-
-      <label class="row">
-        <span>Shadow quality</span>
-        <output id="qualityValue">High</output>
-      </label>
-      <input id="quality" type="range" min="0" max="3" step="1" value="3" />
-
-      <p class="panel-note">Sun, sky and shadow maps update every frame.</p>
-    </aside>
-
-    <div id="hud">
-      <div class="brand">
-        <span class="dot"></span>
-        <span>BlossomEngine</span>
-      </div>
-
-      <div class="mode" id="mode">
-        <span class="mode-label" id="modeLabel">Orbit view</span>
-      </div>
-
-      <div class="hint">
-        <div><kbd>F</kbd> toggle freecam (captures mouse)</div>
-        <div class="orbit-help"><kbd>Drag</kbd> orbit · <kbd>Right-drag</kbd> pan · <kbd>Wheel</kbd> zoom</div>
-        <div class="free-help hidden"><kbd>WASD</kbd> move · <kbd>Space</kbd>/<kbd>C</kbd> up/down · <kbd>Shift</kbd> boost · <kbd>Esc</kbd> exit</div>
-      </div>
+    <div id="loading">
+      <span class="spinner"></span>
+      <strong>Loading raylib runtime…</strong>
     </div>
 
     <div id="crosshair" class="hidden"></div>
@@ -71,6 +22,65 @@
         <p>Click to capture the mouse</p>
       </div>
     </div>
+
+    <header id="topbar">
+      <div class="brand">
+        <span class="dot"></span>
+        <span>BlossomEngine</span>
+        <span class="pill">raylib 5.5 · wasm</span>
+      </div>
+      <div id="modeLabel" class="mode">Orbit view</div>
+    </header>
+
+    <aside id="panel">
+      <header>
+        <span class="panel-dot"></span>
+        <h2>Realtime lighting</h2>
+      </header>
+
+      <div class="row">
+        <span>Time of day</span>
+        <output id="clock">09:24</output>
+      </div>
+      <input id="tod" type="range" min="0" max="24" step="0.05" value="9.4" />
+      <div class="presets">
+        <button type="button" data-tod="6.3">Dawn</button>
+        <button type="button" data-tod="12">Noon</button>
+        <button type="button" data-tod="18.5">Dusk</button>
+        <button type="button" data-tod="0.2">Night</button>
+      </div>
+
+      <div class="row toggle">
+        <span>Day/night cycle</span>
+        <input id="autoCycle" type="checkbox" />
+      </div>
+
+      <div class="row toggle">
+        <span>Shadows</span>
+        <input id="shadows" type="checkbox" checked />
+      </div>
+
+      <div class="row">
+        <span>Shadow detail</span>
+        <output id="qualityValue">High</output>
+      </div>
+      <input id="quality" type="range" min="0" max="3" step="1" value="3" />
+
+      <div class="stats">
+        <span id="sunLabel">Sun 21°</span>
+        <span id="positionLabel">Orbit · y 13.3</span>
+        <span id="fps">— fps</span>
+      </div>
+
+      <p class="note">Sun, sky gradient, face shading and projected shadows are rebuilt every frame.</p>
+    </aside>
+
+    <footer id="hints">
+      <div id="orbitHelp">Drag to orbit · Wheel to zoom · <kbd>F</kbd> freecam</div>
+      <div id="freeHelp" class="hidden">WASD move · <kbd>Space</kbd>/<kbd>C</kbd> up-down · <kbd>Shift</kbd> boost · <kbd>F</kbd> orbit · <kbd>Esc</kbd> release mouse</div>
+    </footer>
+
+    <div id="warning" class="hidden"></div>
 
     <script type="module" src="/src/main.js"></script>
   </body>
