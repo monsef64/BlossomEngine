@@ -95,6 +95,21 @@ impl ShapeParams {
         Self { shape, a, b }
     }
 
+    /// Conservative bounding radius around the entity origin, used for picking and for
+    /// framing the camera on an entity. Never underestimates the mesh's extent.
+    pub fn bounding_radius(&self) -> f32 {
+        let a = self.a.max(0.01);
+        let b = self.b.max(0.01);
+        match self.shape {
+            PrimitiveShape::Cube => (Vec3::new(a, b, a) * 0.5).length(),
+            PrimitiveShape::Sphere => a,
+            PrimitiveShape::Cylinder | PrimitiveShape::Cone => (a * a + (b * 0.5) * (b * 0.5)).sqrt(),
+            PrimitiveShape::Plane => (a * 0.5).hypot(b * 0.5),
+            PrimitiveShape::Torus => b.max(a + 0.02),
+            PrimitiveShape::Capsule => a + b * 0.5,
+        }
+    }
+
     /// Builds the Bevy mesh for the current parameters.
     pub fn build_mesh(&self) -> Mesh {
         let a = self.a.max(0.01);

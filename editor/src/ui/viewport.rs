@@ -165,7 +165,12 @@ fn pick(world: &mut World, point: Vec2) -> Option<Entity> {
     >();
     let mut best: Option<(Entity, f32)> = None;
     for (entity, transform, params) in query.iter(world) {
-        let radius = params.map(|params| params.radius.max(params.height * 0.5)).unwrap_or(0.6);
+        // The shape gives the local extent; scaling the entity scales the pick volume too.
+        let scale = transform.scale().max_element().max(0.01);
+        let radius = params
+            .map(|params| params.bounding_radius())
+            .unwrap_or(0.6)
+            * scale;
         let center = transform.translation();
         // Ray/sphere intersection.
         let to_center = center - origin;
